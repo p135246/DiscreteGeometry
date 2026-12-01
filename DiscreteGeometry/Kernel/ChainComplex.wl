@@ -34,19 +34,18 @@ ChainComplex[ complex : { __ ? VectorQ } ] :=
 ChainComplex[ graph_Graph ] :=
   ChainComplex @ GraphComplex @ IndexGraph @ graph
 
-(* the normalized chain complex: the nondegenerate simplices, d_k = Sum_i (-1)^i d^k_i restricted to them;
-   a 0 x n matrix does not exist, so an empty level below a nonempty one leaves the call unevaluated *)
-ChainComplex[ SimplicialData[ dimensions_List, faceBlocks : { __List }, degeneracyBlocks_List ] ] :=
-  With[
-    { nondegenerate = Prepend[
-        MapThread[ { degeneracies, size } |-> Complement[ Range @ size, Flatten @ SparseArray[ Total[ Total @ degeneracies, { 2 } ] ][ "NonzeroPositions" ] ],
-          { degeneracyBlocks, Rest @ dimensions } ],
-        Range @ First @ dimensions ] },
-    { levels = Take[ nondegenerate, Max @ Position[ nondegenerate, Except[ { } ], { 1 }, Heads -> False ] ] },
-    ChainComplex @ MapThread[
-      { faces, rows, columns } |-> Total[ (-1)^Range[ 0, Length @ faces - 1 ] faces ][[ rows, columns ]],
-      { Take[ faceBlocks, Length @ levels - 1 ], Most @ levels, Rest @ levels } ] /;
-      FreeQ[ levels, { } ] && Length @ levels > 1
+(* The normalized boundary is the alternating sum of indexed face maps,
+   restricted in both degrees to the generators of the free completion. *)
+ChainComplex[ sd : SimplicialData[ _, faceBlocks_, _ ] ] :=
+  Module[{levels = simplicialGenerators[sd, True]},
+    If[levels === $Failed, Return[$Failed]];
+    levels = Drop[levels, -LengthWhile[Reverse[levels], # === {} &]];
+    ChainComplex[If[Length[levels] === 1,
+      {SparseArray[{}, {Length[First[levels]], 0}]},
+      MapThread[
+        {faces, rows, columns} |-> Total[(-1)^Range[0, Length[faces] - 1] faces][[rows, columns]],
+        {Take[faceBlocks, Length[levels] - 1], Most[levels], Rest[levels]}]
+    ]] /; levels =!= {} && FreeQ[levels, {}]
   ]
 
 ChainComplex[ boundaries_List ][ "BoundaryMatrices" ] := boundaries

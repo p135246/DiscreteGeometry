@@ -200,6 +200,48 @@ VerificationTest[
   TestID -> "SimplicialSet-SquareZero"
 ]
 
+(* d_2 s_0(b) = s_0 d_1(b) forces the other loop a to be s_0(v).
+   The only nondegenerate generators of the free completion are v and b. *)
+VerificationTest[
+  Module[{endpoints = {{1, 1}}, b = {{0}, {1}}, a = {{1}, {0}}, data, chains},
+    data = SimplicialData[{{endpoints, endpoints}, {b, b, a}},
+      {{{{0}, {0}}}, {{{0, 1}}, {{0, 0}}}}];
+    chains = ChainComplex[data];
+    {chains["Dimensions"], Normal[BoundaryMap[chains, 1]], Homology[data, 1]}
+  ],
+  {{1, 1}, {{0}}, {1, {}}},
+  TestID -> "ChainComplex-RemovesImplicitlyForcedDegenerateLoop"
+]
+
+VerificationTest[
+  Module[{endpoints = {{1, 1}}, loops = IdentityMatrix[2], data},
+    data = SimplicialData[{{endpoints, endpoints}, {loops, loops, loops}},
+      {{{{0}, {0}}}, {loops, ConstantArray[0, {2, 2}]}}];
+    ChainComplex[data]
+  ],
+  $Failed,
+  TestID -> "ChainComplex-RejectsInconsistentPartialSimplicialData"
+]
+
+VerificationTest[
+  {ChainComplex[#]["Dimensions"], Homology[#, 0], Homology[#, 1]} & /@
+    {SimplicialSet[{{1}, {2}, {3}}], SimplicialSet[{{1, 1, 1}}]},
+  {{{3, 0}, {3, {}}, {0, {}}}, {{1, 0}, {1, {}}, {0, {}}}},
+  TestID -> "ChainComplex-IsolatedVerticesAndNormalizedPoint"
+]
+
+(* The reduced simplicial 2-sphere has normalized ranks 1, 0, 1.
+   The 0-by-1 boundary required by this chain representation is unavailable. *)
+VerificationTest[
+  Module[{one = {{1}}, zero = {{0}}, sphere},
+    sphere = SimplicialData[{{one, one}, {one, one, one}}, {{one}, {zero, zero}}];
+    MatchQ[ChainComplex[#], HoldPattern[ChainComplex[_SimplicialData]]] & /@
+      {SimplicialSet[{}], sphere}
+  ],
+  {True, True},
+  TestID -> "ChainComplex-EmptyAndInteriorZeroRanksRemainUnevaluated"
+]
+
 (* ===== Dirac and Hodge on the head ===== *)
 
 diagonalBlocks[ matrix_, dimensions_ ] := Take[ matrix, #, # ] & /@ ( Transpose[ { Most[ # ] + 1, Rest[ # ] } ] & @ Prepend[ Accumulate @ dimensions, 0 ] )
