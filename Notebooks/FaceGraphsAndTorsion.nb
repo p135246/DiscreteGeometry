@@ -1,0 +1,2407 @@
+(* Content-type: application/vnd.wolfram.mathematica *)
+
+(*** Wolfram Notebook File ***)
+(* http://www.wolfram.com/nb *)
+
+(* CreatedBy='Wolfram 15.0' *)
+
+(*CacheID: 234*)
+(* Internal cache information:
+NotebookFileLineBreakTest
+NotebookFileLineBreakTest
+NotebookDataPosition[       154,          7]
+NotebookDataLength[    100844,       2398]
+NotebookOptionsPosition[     92337,       2271]
+NotebookOutlinePosition[     92760,       2288]
+CellTagsIndexPosition[     92717,       2285]
+WindowTitle->What does the face graph remember?
+WindowFrame->Normal*)
+
+(* Beginning of Notebook Content *)
+Notebook[{
+Cell["What does the face graph remember?", "Title",ExpressionUUID->"431c9fa3-669b-4574-a21f-ba704e292175"],
+
+Cell["[[ LLM Generated ]]", "Subtitle",ExpressionUUID->"117627ee-8fea-4f7e-99fa-80a4c30b24e0"],
+
+Cell["\<\
+A filled triangle and its boundary have the same vertices and edges, yet only \
+the boundary has a hole. A graph can distinguish them if it has a vertex for \
+the triangle itself and records how the edges meet it. We will follow this \
+idea from simplicial complexes to \[CapitalDelta]-complexes and simplicial \
+sets, then ask what the graph must remember to distinguish two lens spaces \
+with identical homology.\
+\>", "Text",ExpressionUUID->"1883acd3-ba67-48c9-836b-45fe4f6bafc5"],
+
+Cell["\<\
+Open the notebook from this checkout, start a fresh local kernel and evaluate \
+the inputs in order. The setup loads the adjacent DiscreteGeometry paclet so \
+the validation examples use this version.\
+\>", "Text",ExpressionUUID->"0bf457b8-eb19-4f97-b3c3-bd26556cd7a2"],
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{"If", "[", 
+   RowBox[{
+    RowBox[{
+     RowBox[{"$FrontEnd", "=!=", "Null"}], "&&", 
+     RowBox[{"StringQ", "[", 
+      RowBox[{"Quiet", "[", 
+       RowBox[{"NotebookDirectory", "[", "]"}], "]"}], "]"}]}], ",", 
+    RowBox[{"With", "[", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{"paclet", "=", 
+        RowBox[{"FileNameJoin", "[", 
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{"NotebookDirectory", "[", "]"}], ",", "\"\<..\>\"", 
+           ",", "\"\<DiscreteGeometry\>\""}], "}"}], "]"}]}], "}"}], ",", 
+      RowBox[{"If", "[", 
+       RowBox[{
+        RowBox[{"DirectoryQ", "[", "paclet", "]"}], ",", 
+        RowBox[{"PacletDirectoryLoad", "[", "paclet", "]"}]}], "]"}]}], 
+     "]"}]}], "]"}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"Needs", "[", "\"\<WolframInstitute`DiscreteGeometry`\>\"", "]"}], 
+  ";"}], "\[IndentingNewLine]"}], "Input",
+ CellLabel->"In[1]:=",ExpressionUUID->"93f2cb9a-f0ad-40ba-b6f4-083365663fda"],
+
+Cell["The face poset of a filled triangle", "Section",ExpressionUUID->"329e1c50-05ee-4b91-a8d5-4776b9e2f87d"],
+
+Cell["\<\
+In a finite abstract simplicial complex K, a simplex is determined by its \
+vertices. Form the poset of nonempty simplices ordered by inclusion. One way \
+to draw it is to join each face to its cofaces one dimension higher. These \
+arrows form the Hasse diagram. Following a directed path detects every \
+inclusion, even when the names of the faces are erased. In fact the minimal \
+elements are the original vertices. Each face is the set of minimal elements \
+that reach it, allowing paths of length zero. This reconstructs the abstract \
+complex up to relabelling.\
+\>", "Text",ExpressionUUID->"5438fad0-071b-4213-bfa5-c431fac67199"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{"triangle", "=", 
+   RowBox[{"ComplexClosure", "[", 
+    RowBox[{"{", 
+     RowBox[{"{", 
+      RowBox[{"1", ",", "2", ",", "3"}], "}"}], "}"}], "]"}]}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"covers", "=", 
+   RowBox[{"Flatten", "[", 
+    RowBox[{"Table", "[", 
+     RowBox[{
+      RowBox[{
+       RowBox[{"Delete", "[", 
+        RowBox[{"t", ",", "i"}], "]"}], "\[DirectedEdge]", "t"}], ",", 
+      RowBox[{"{", 
+       RowBox[{"t", ",", 
+        RowBox[{"Select", "[", 
+         RowBox[{"triangle", ",", 
+          RowBox[{
+           RowBox[{
+            RowBox[{"Length", "[", "#1", "]"}], ">", "1"}], "&"}]}], "]"}]}], 
+       "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{"i", ",", 
+        RowBox[{"Length", "[", "t", "]"}]}], "}"}]}], "]"}], "]"}]}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"hasse", "=", 
+   RowBox[{"Graph", "[", 
+    RowBox[{"triangle", ",", "covers", ",", 
+     RowBox[{"GraphLayout", "\[Rule]", "\"\<LayeredDigraphEmbedding\>\""}], ",", 
+     RowBox[{"VertexLabels", "\[Rule]", "\"\<Name\>\""}], ",", 
+     RowBox[{"ImageSize", "\[Rule]", "380"}]}], "]"}]}], 
+  ";"}], "\[IndentingNewLine]", "hasse"}], "Input",
+ CellLabel->"In[2]:=",ExpressionUUID->"cdd149a2-80cf-4d7c-b72f-2fd2e06d1647"],
+
+Cell[BoxData[
+ GraphicsBox[
+  NamespaceBox["NetworkGraphics",
+   DynamicModuleBox[{Typeset`graph = HoldComplete[
+     Graph[{{1}, {2}, {3}, {1, 2}, {1, 3}, {2, 3}, {1, 2, 3}}, {{{2, 4}, {1, 
+       4}, {3, 5}, {1, 5}, {3, 6}, {2, 6}, {6, 7}, {5, 7}, {4, 7}}, Null}, {
+      GraphLayout -> "LayeredDigraphEmbedding", ImageSize -> 380, 
+       VertexLabels -> {"Name"}}]]}, 
+    TagBox[GraphicsGroupBox[{
+       {Hue[0.6, 0.7, 0.7], Opacity[0.7], CapForm["Round"], Arrowheads[
+        Medium], ArrowBox[{{0., 2.}, {0., 1.}}, 0.02261146496815286], 
+        ArrowBox[{{0., 2.}, {1., 1.}}, 0.02261146496815286], 
+        ArrowBox[{{1., 2.}, {0., 1.}}, 0.02261146496815286], 
+        ArrowBox[{{1., 2.}, {2., 1.}}, 0.02261146496815286], 
+        ArrowBox[{{2., 2.}, {1., 1.}}, 0.02261146496815286], 
+        ArrowBox[{{2., 2.}, {2., 1.}}, 0.02261146496815286], 
+        ArrowBox[{{0., 1.}, {1., 0.}}, 0.02261146496815286], 
+        ArrowBox[{{1., 1.}, {1., 0.}}, 0.02261146496815286], 
+        ArrowBox[{{2., 1.}, {1., 0.}}, 0.02261146496815286]}, 
+       {Hue[0.6, 0.5, 1.], EdgeForm[{GrayLevel[0], Opacity[
+        0.7]}], {DiskBox[{0., 2.}, 0.02261146496815286], InsetBox[
+          RowBox[{"{", "1", "}"}], Offset[{0, 2}, {0., 2.022611464968153}], 
+          ImageScaled[{0.5, 0}],
+          BaseStyle->"Graphics"]}, {DiskBox[{1., 2.}, 0.02261146496815286], 
+         InsetBox[
+          RowBox[{"{", "2", "}"}], Offset[{0, 2}, {1., 2.022611464968153}], 
+          ImageScaled[{0.5, 0}],
+          BaseStyle->"Graphics"]}, {DiskBox[{2., 2.}, 0.02261146496815286], 
+         InsetBox[
+          RowBox[{"{", "3", "}"}], Offset[{0, 2}, {2., 2.022611464968153}], 
+          ImageScaled[{0.5, 0}],
+          BaseStyle->"Graphics"]}, {DiskBox[{0., 1.}, 0.02261146496815286], 
+         InsetBox[
+          RowBox[{"{", 
+           RowBox[{"1", ",", "2"}], "}"}], {-0.029246377557841367, 0.987885753765258},
+           ImageScaled[{1.192909649383465, 0.7870125742738174}],
+          BaseStyle->"Graphics"]}, {DiskBox[{1., 1.}, 0.02261146496815286], 
+         InsetBox[
+          RowBox[{"{", 
+           RowBox[{"1", ",", "3"}], "}"}], {0.9707536224421587, 0.987885753765258},
+           ImageScaled[{1.192909649383465, 0.7870125742738174}],
+          BaseStyle->"Graphics"]}, {DiskBox[{2., 1.}, 0.02261146496815286], 
+         InsetBox[
+          RowBox[{"{", 
+           RowBox[{"2", ",", "3"}], "}"}], {2.029246377557841, 0.987885753765258},
+           ImageScaled[{-0.19290964938346478, 0.7870125742738179}],
+          BaseStyle->"Graphics"]}, {DiskBox[{1., 0.}, 0.02261146496815286], 
+         InsetBox[
+          RowBox[{"{", 
+           RowBox[{"1", ",", "2", ",", "3"}], "}"}], 
+          Offset[{0, -2}, {1., -0.02261146496815286}], ImageScaled[{0.5, 1}],
+          BaseStyle->"Graphics"]}}}],
+     MouseAppearanceTag["NetworkGraphics"]],
+    AllowKernelInitialization->False]],
+  DefaultBaseStyle->"NetworkGraphics",
+  FormatType->TraditionalForm,
+  FrameTicks->None,
+  ImageSize->380]], "Output",
+ CellLabel->"Out[2]=",ExpressionUUID->"037ee76f-7779-470a-a040-fbc44291dcfc"]
+}, Open  ]],
+
+Cell["\<\
+The paclet\[CloseCurlyQuote]s FaceGraph draws a second graph. It joins any \
+two distinct comparable faces. In the triangle this adds three edges joining \
+the vertices directly to the filled triangle. Place each face at its \
+barycenter. The six small triangles in the drawing are the six maximal chains \
+from a vertex to an edge to the original triangle.\
+\>", "Text",ExpressionUUID->"506929a6-07d9-498e-8b83-0620650a2ebc"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{"corners", "=", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"0", ",", "0"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"2", ",", "0"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"1", ",", 
+       SqrtBox["3"]}], "}"}]}], "}"}]}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"comparable", "=", 
+   RowBox[{"FaceGraph", "[", 
+    RowBox[{"triangle", ",", 
+     RowBox[{"VertexLabels", "\[Rule]", "\"\<Name\>\""}], ",", 
+     RowBox[{"VertexCoordinates", "\[Rule]", 
+      RowBox[{
+       RowBox[{"(", 
+        RowBox[{
+         RowBox[{"Mean", "[", 
+          RowBox[{
+          "corners", "\[LeftDoubleBracket]", "#1", "\[RightDoubleBracket]"}], 
+          "]"}], "&"}], ")"}], "/@", "triangle"}]}], ",", 
+     RowBox[{"ImageSize", "\[Rule]", "380"}]}], "]"}]}], 
+  ";"}], "\[IndentingNewLine]", "comparable"}], "Input",
+ CellLabel->"In[3]:=",ExpressionUUID->"5f678780-853b-4787-a980-2f13be38a0d0"],
+
+Cell[BoxData[
+ GraphicsBox[
+  NamespaceBox["NetworkGraphics",
+   DynamicModuleBox[{Typeset`graph = HoldComplete[
+     Graph[{{1}, {2}, {3}, {1, 2}, {1, 3}, {2, 3}, {1, 2, 3}}, {
+      Null, {{1, 4}, {2, 4}, {1, 5}, {3, 5}, {2, 6}, {3, 6}, {1, 7}, {2, 7}, {
+       3, 7}, {4, 7}, {5, 7}, {6, 7}}}, {
+      ImageSize -> 380, 
+       VertexCoordinates -> {{0, 0}, {2, 0}, {1, 3^Rational[1, 2]}, {1, 0}, {
+          Rational[1, 2], Rational[1, 2] 3^Rational[1, 2]}, {
+          Rational[3, 2], Rational[1, 2] 3^Rational[1, 2]}, {
+         1, 3^Rational[-1, 2]}}, VertexLabels -> {"Name"}}]]}, 
+    TagBox[GraphicsGroupBox[{
+       {Hue[0.6, 0.7, 0.7], Opacity[0.7], CapForm["Round"], Arrowheads[0.], 
+        ArrowBox[CompressedData["
+1:eJxTTMoPSmVmYGDgAWImKMYOPtjjlAKDB/arfCJeVG17jUPdB3tZ4wmuyysf
+weQdCJiPJv8D3XwM/ajmf4Cq/22P3X3o8ujmo8tjmo/ffkz7UOUx7YPJAwBW
+T1VX
+         "], 0.02261146496815286]}, 
+       {Hue[0.6, 0.5, 1.], EdgeForm[{GrayLevel[0], Opacity[
+        0.7]}], {DiskBox[{0., 0.}, 0.02261146496815286], InsetBox[
+          RowBox[{"{", "1", "}"}], 
+          Offset[{2, 2}, {0.02261146496815286, 0.02261146496815286}], 
+          ImageScaled[{0, 0}],
+          BaseStyle->"Graphics"]}, {DiskBox[{2., 0.}, 0.02261146496815286], 
+         InsetBox[
+          RowBox[{"{", "2", "}"}], 
+          Offset[{2, 2}, {2.022611464968153, 0.02261146496815286}], 
+          ImageScaled[{0, 0}],
+          BaseStyle->"Graphics"]}, {
+         DiskBox[{1., 1.7320508075688772`}, 0.02261146496815286], InsetBox[
+          RowBox[{"{", "3", "}"}], 
+          Offset[{2, 2}, {1.0226114649681528, 1.75466227253703}], 
+          ImageScaled[{0, 0}],
+          BaseStyle->"Graphics"]}, {DiskBox[{1., 0.}, 0.02261146496815286], 
+         InsetBox[
+          RowBox[{"{", 
+           RowBox[{"1", ",", "2"}], "}"}], 
+          Offset[{2, 2}, {1.0226114649681528, 0.02261146496815286}], 
+          ImageScaled[{0, 0}],
+          BaseStyle->"Graphics"]}, {
+         DiskBox[{0.5, 0.8660254037844386}, 0.02261146496815286], InsetBox[
+          RowBox[{"{", 
+           RowBox[{"1", ",", "3"}], "}"}], 
+          Offset[{2, 2}, {0.5226114649681528, 0.8886368687525914}], 
+          ImageScaled[{0, 0}],
+          BaseStyle->"Graphics"]}, {
+         DiskBox[{1.5, 0.8660254037844386}, 0.02261146496815286], InsetBox[
+          RowBox[{"{", 
+           RowBox[{"2", ",", "3"}], "}"}], 
+          Offset[{2, 2}, {1.5226114649681528, 0.8886368687525914}], 
+          ImageScaled[{0, 0}],
+          BaseStyle->"Graphics"]}, {
+         DiskBox[{1., 0.5773502691896258}, 0.02261146496815286], InsetBox[
+          RowBox[{"{", 
+           RowBox[{"1", ",", "2", ",", "3"}], "}"}], 
+          Offset[{2, 2}, {1.0226114649681528, 0.5999617341577788}], 
+          ImageScaled[{0, 0}],
+          BaseStyle->"Graphics"]}}}],
+     MouseAppearanceTag["NetworkGraphics"]],
+    AllowKernelInitialization->False]],
+  DefaultBaseStyle->"NetworkGraphics",
+  FormatType->TraditionalForm,
+  FrameTicks->None,
+  ImageSize->380]], "Output",
+ CellLabel->"Out[3]=",ExpressionUUID->"597cddc7-13fa-479b-a438-bd324c2c23b1"]
+}, Open  ]],
+
+Cell["\<\
+Every clique in a comparability graph is a chain, since its elements are \
+pairwise comparable. The clique complex is therefore the order complex of the \
+face poset, which is the barycentric subdivision of K. This proves that its \
+homology is determined by the unlabelled comparability graph. For the Hasse \
+diagram one first takes directed reachability. If we use only the vertices \
+and edges of the comparability graph as a one-dimensional space, its six \
+independent cycles survive. The clique complex fills them and recovers the \
+disk.\
+\>", "Text",ExpressionUUID->"00d374f2-5a93-49ba-866a-02e34efcc13f"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{"fromHasse", "=", 
+   RowBox[{"UndirectedGraph", "[", 
+    RowBox[{"TransitiveClosureGraph", "[", "hasse", "]"}], "]"}]}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{"{", 
+  RowBox[{
+   RowBox[{"VertexCount", "[", "comparable", "]"}], ",", 
+   RowBox[{"EdgeCount", "[", "hasse", "]"}], ",", 
+   RowBox[{"EdgeCount", "[", "comparable", "]"}], ",", 
+   RowBox[{
+    RowBox[{"EdgeCount", "[", "comparable", "]"}], "-", 
+    RowBox[{"VertexCount", "[", "comparable", "]"}], "+", "1"}], ",", 
+   RowBox[{"HomologyGroups", "[", "comparable", "]"}], ",", 
+   RowBox[{
+    RowBox[{"HomologyGroups", "[", "fromHasse", "]"}], "===", 
+    RowBox[{"HomologyGroups", "[", "comparable", "]"}]}]}], "}"}]}], "Input",
+ CellLabel->"In[4]:=",ExpressionUUID->"a833784a-9878-40cc-99b4-bf8300b36472"],
+
+Cell[BoxData[
+ RowBox[{"{", 
+  RowBox[{"7", ",", "9", ",", "12", ",", "6", ",", 
+   RowBox[{"\[LeftAssociation]", 
+    RowBox[{
+     RowBox[{"0", "\[Rule]", 
+      RowBox[{"{", 
+       RowBox[{"1", ",", 
+        RowBox[{"{", "}"}]}], "}"}]}], ",", 
+     RowBox[{"1", "\[Rule]", 
+      RowBox[{"{", 
+       RowBox[{"0", ",", 
+        RowBox[{"{", "}"}]}], "}"}]}], ",", 
+     RowBox[{"2", "\[Rule]", 
+      RowBox[{"{", 
+       RowBox[{"0", ",", 
+        RowBox[{"{", "}"}]}], "}"}]}]}], "\[RightAssociation]"}], ",", 
+   "True"}], "}"}]], "Output",
+ CellLabel->"Out[4]=",ExpressionUUID->"1babcd7f-0ebd-4f28-8569-99cc73f1e66c"]
+}, Open  ]],
+
+Cell["\<\
+Here and below the entry for degree k is a pair {r, {t\:2081, \[Ellipsis], t\
+\:209b}}. It represents r copies of \:2124 and one cyclic summand of each \
+indicated order.\
+\>", "Text",ExpressionUUID->"191f4423-5b15-4dd6-a39b-cbf9fc9bd088"],
+
+Cell["A \[CapitalDelta]-complex needs a first face", "Section",ExpressionUUID->"3ecca37b-6e64-47ab-af8d-d6f0cb2bb5e9"],
+
+Cell["\<\
+An ordered \[CapitalDelta]-complex has a set of n-simplices in each degree. \
+Each n-simplex x has exactly one face d\:1d62x for each index i from 0 to n. \
+Draw one arrow for every occurrence, from x to d\:1d62x, labelled i. The same \
+lower simplex can occur several times. The gluing condition says that \
+deleting positions j and i, for i < j, gives the same face as deleting i and \
+then j \[Minus] 1. In symbols, d\:1d62d\:2c7c = d\:2c7c\:208b\:2081d\:1d62.\
+\>", "Text",ExpressionUUID->"138ef62a-4ef9-4655-ae67-21555de3394a"],
+
+Cell["\<\
+Orient a simplex by its ordered vertices. In the boundary of x the occurrence \
+d\:1d62x has coefficient (\[Minus]1)\:2071. We obtain the matrix of the \
+boundary by adding the weights of all arrows with the same source and target. \
+The two ways of deleting a pair of positions contribute opposite signs, so \
+consecutive boundary matrices multiply to zero. This also explains why \
+multiplicities alone suffice over the field of two elements.\
+\>", "Text",ExpressionUUID->"e43a9dfa-d84f-42d8-b46c-3d1e25ee4929"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{
+   RowBox[{
+    RowBox[{"boundaryFromGraph", "[", 
+     RowBox[{"g_", ",", "lower_", ",", "upper_", ",", "weight_"}], "]"}], ":=", 
+    RowBox[{"With", "[", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{"edges", "=", 
+        RowBox[{"EdgeList", "[", "g", "]"}]}], "}"}], ",", 
+      RowBox[{"Table", "[", 
+       RowBox[{
+        RowBox[{"Total", "[", 
+         RowBox[{"weight", "/@", 
+          RowBox[{"Cases", "[", 
+           RowBox[{"edges", ",", 
+            RowBox[{
+             TemplateBox[{"source", "target", "tag_"},
+              "DirectedEdge"], "\[RuleDelayed]", "tag"}]}], "]"}]}], "]"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"target", ",", "lower"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"source", ",", "upper"}], "}"}]}], "]"}]}], "]"}]}], ";"}], 
+  "\[IndentingNewLine]"}]], "Input",
+ CellLabel->"In[5]:=",ExpressionUUID->"bee6783c-8a22-4ac9-b4cd-d8dec99718fb"],
+
+Cell["\<\
+To see how much an index matters over the integers, take one vertex v, two \
+loops a and b, and two triangles u and w. In the first complex both triangles \
+have the face list (a, a, b). In the second, rotate the list for w to (a, b, \
+a). A cyclic order with no marked first position identifies these lists. \
+Given the cyclic direction, marking the first occurrence recovers the full \
+indexed list. All face identities hold in both complexes because every vertex \
+of every triangle is v.\
+\>", "Text",ExpressionUUID->"9a29ae62-e0f0-4155-aecc-73b015d70d4e"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{
+   RowBox[{"indexedFaces", "[", 
+    RowBox[{"cell_", ",", "faces_"}], "]"}], ":=", 
+   RowBox[{"MapIndexed", "[", 
+    RowBox[{
+     RowBox[{
+      TemplateBox[{"cell", "#1", 
+        RowBox[{
+          RowBox[{"First", "[", "#2", "]"}], "-", "1"}]},
+       "DirectedEdge"], "&"}], ",", "faces"}], "]"}]}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"twoTriangles", "[", "second_", "]"}], ":=", 
+   RowBox[{"EdgeTaggedGraph", "[", 
+    RowBox[{
+     RowBox[{"Join", "[", 
+      RowBox[{
+       RowBox[{"indexedFaces", "[", 
+        RowBox[{"\"\<a\>\"", ",", 
+         RowBox[{"{", 
+          RowBox[{"\"\<v\>\"", ",", "\"\<v\>\""}], "}"}]}], "]"}], ",", 
+       RowBox[{"indexedFaces", "[", 
+        RowBox[{"\"\<b\>\"", ",", 
+         RowBox[{"{", 
+          RowBox[{"\"\<v\>\"", ",", "\"\<v\>\""}], "}"}]}], "]"}], ",", 
+       RowBox[{"indexedFaces", "[", 
+        RowBox[{"\"\<u\>\"", ",", 
+         RowBox[{"{", 
+          RowBox[{"\"\<a\>\"", ",", "\"\<a\>\"", ",", "\"\<b\>\""}], "}"}]}], 
+        "]"}], ",", 
+       RowBox[{"indexedFaces", "[", 
+        RowBox[{"\"\<w\>\"", ",", "second"}], "]"}]}], "]"}], ",", 
+     RowBox[{"VertexLabels", "\[Rule]", "\"\<Name\>\""}], ",", 
+     RowBox[{"EdgeLabels", "\[Rule]", "\"\<EdgeTag\>\""}]}], "]"}]}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"deltaPair", "=", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"twoTriangles", "[", 
+      RowBox[{"{", 
+       RowBox[{"\"\<a\>\"", ",", "\"\<a\>\"", ",", "\"\<b\>\""}], "}"}], 
+      "]"}], ",", 
+     RowBox[{"twoTriangles", "[", 
+      RowBox[{"{", 
+       RowBox[{"\"\<a\>\"", ",", "\"\<b\>\"", ",", "\"\<a\>\""}], "}"}], 
+      "]"}]}], "}"}]}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"positions", "=", 
+   RowBox[{"Association", "[", 
+    RowBox[{
+     RowBox[{"\"\<v\>\"", "\[Rule]", 
+      RowBox[{"{", 
+       RowBox[{"0", ",", "0"}], "}"}]}], ",", 
+     RowBox[{"\"\<a\>\"", "\[Rule]", 
+      RowBox[{"{", 
+       RowBox[{
+        RowBox[{"-", "1"}], ",", "1"}], "}"}]}], ",", 
+     RowBox[{"\"\<b\>\"", "\[Rule]", 
+      RowBox[{"{", 
+       RowBox[{"1", ",", "1"}], "}"}]}], ",", 
+     RowBox[{"\"\<u\>\"", "\[Rule]", 
+      RowBox[{"{", 
+       RowBox[{
+        RowBox[{"-", "1"}], ",", "2"}], "}"}]}], ",", 
+     RowBox[{"\"\<w\>\"", "\[Rule]", 
+      RowBox[{"{", 
+       RowBox[{"1", ",", "2"}], "}"}]}]}], "]"}]}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{"Row", "[", 
+  RowBox[{
+   RowBox[{
+    RowBox[{"(", 
+     RowBox[{
+      RowBox[{"Graph", "[", 
+       RowBox[{"#1", ",", 
+        RowBox[{"VertexCoordinates", "\[Rule]", 
+         RowBox[{"Lookup", "[", 
+          RowBox[{"positions", ",", 
+           RowBox[{"VertexList", "[", "#1", "]"}]}], "]"}]}], ",", 
+        RowBox[{"ImageSize", "\[Rule]", "265"}]}], "]"}], "&"}], ")"}], "/@", 
+    "deltaPair"}], ",", 
+   TemplateBox[{18},
+    "Spacer1"]}], "]"}]}], "Input",
+ CellLabel->"In[6]:=",ExpressionUUID->"7ee93400-2314-44ef-8f8a-2643cca67508"],
+
+Cell[BoxData[
+ TemplateBox[{
+   TemplateBox[{18}, "Spacer1"], 
+   GraphicsBox[
+    NamespaceBox["NetworkGraphics", 
+     DynamicModuleBox[{Typeset`graph = HoldComplete[
+         Graph[{
+          "a", "v", "b", "u", "w"}, {{{1, 2}, {1, 2}, {3, 2}, {3, 2}, {4, 
+           1}, {4, 1}, {4, 3}, {5, 1}, {5, 1}, {5, 3}}, Null, {0, 1, 0, 1, 0, 
+           1, 2, 0, 1, 2}}, {
+          EdgeLabels -> {"EdgeTag"}, GraphLayout -> {"Dimension" -> 2}, 
+           ImageSize -> 265, 
+           VertexCoordinates -> {{-1, 1}, {0, 0}, {1, 1}, {-1, 2}, {1, 2}}, 
+           VertexLabels -> {"Name"}}]]}, 
+      TagBox[
+       GraphicsGroupBox[{{
+          Arrowheads[Medium], 
+          Directive[
+           Opacity[0.7], 
+           Hue[0.6, 0.7, 0.7], 
+           CapForm["Round"]], {
+           ArrowBox[
+            
+            BezierCurveBox[{{-1., 1.}, {-0.33555925281688537`, 
+             0.6644407471831183}, {0., 0.}}], 0.02261146496815286], 
+           InsetBox[
+            FormBox["0", TraditionalForm], {-0.43000000000000027`, 
+            0.5700000000000003}, 
+            ImageScaled[{0.5, 0.5}], BaseStyle -> "Graphics"]}, {
+           ArrowBox[
+            
+            BezierCurveBox[{{-1., 1.}, {-0.6644407471831183, 
+             0.33555925281688537`}, {0., 0.}}], 0.02261146496815286], 
+           InsetBox[
+            FormBox["1", TraditionalForm], {-0.5700000000000003, 
+            0.43000000000000027`}, 
+            ImageScaled[{0.5, 0.5}], BaseStyle -> "Graphics"]}, {
+           ArrowBox[
+            
+            BezierCurveBox[{{1., 1.}, {0.6644407471831183, 
+             0.33555925281688537`}, {0., 0.}}], 0.02261146496815286], 
+           InsetBox[
+            FormBox["0", TraditionalForm], {0.5700000000000003, 
+            0.43000000000000027`}, 
+            ImageScaled[{0.5, 0.5}], BaseStyle -> "Graphics"]}, {
+           ArrowBox[
+            
+            BezierCurveBox[{{1., 1.}, {0.33555925281688537`, 
+             0.6644407471831183}, {0., 0.}}], 0.02261146496815286], 
+           InsetBox[
+            FormBox["1", TraditionalForm], {0.43000000000000027`, 
+            0.5700000000000003}, 
+            ImageScaled[{0.5, 0.5}], BaseStyle -> "Graphics"]}, {
+           ArrowBox[
+            
+            BezierCurveBox[{{-1., 2.}, {-0.8355592528168836, 
+             1.5000000000000084`}, {-1., 1.}}], 0.02261146496815286], 
+           InsetBox[
+            FormBox["0", TraditionalForm], {-0.9299999999999999, 1.5}, 
+            ImageScaled[{0.5, 0.5}], BaseStyle -> "Graphics"]}, {
+           ArrowBox[
+            
+            BezierCurveBox[{{-1., 2.}, {-1.1644407471831206`, 
+             1.5000000000000018`}, {-1., 1.}}], 0.02261146496815286], 
+           InsetBox[
+            FormBox["1", TraditionalForm], {-1.07, 1.5}, 
+            ImageScaled[{0.5, 0.5}], BaseStyle -> "Graphics"]}, {
+           ArrowBox[{{-1., 2.}, {1., 1.}}, 0.02261146496815286], 
+           InsetBox[
+            FormBox["2", TraditionalForm], {0., 1.5}, 
+            ImageScaled[{0.5, 0.5}], BaseStyle -> "Graphics"]}, {
+           ArrowBox[
+            
+            BezierCurveBox[{{1., 2.}, {0.16444074718311655`, 
+             1.171118505633766}, {-1., 1.}}], 0.02261146496815286], 
+           InsetBox[
+            FormBox["0", TraditionalForm], {0.07000000000000009, 
+            1.3599999999999999`}, 
+            ImageScaled[{0.5, 0.5}], BaseStyle -> "Graphics"]}, {
+           ArrowBox[
+            
+            BezierCurveBox[{{1., 2.}, {-0.1644407471831108, 
+             1.8288814943662364`}, {-1., 1.}}], 0.02261146496815286], 
+           InsetBox[
+            FormBox["1", TraditionalForm], {-0.07000000000000028, 
+            1.6400000000000001`}, 
+            ImageScaled[{0.5, 0.5}], BaseStyle -> "Graphics"]}, {
+           ArrowBox[{{1., 2.}, {1., 1.}}, 0.02261146496815286], 
+           InsetBox[
+            FormBox["2", TraditionalForm], {1., 1.5}, 
+            ImageScaled[{0.5, 0.5}], BaseStyle -> "Graphics"]}}, {
+          Directive[
+           Hue[0.6, 0.5, 1.], 
+           EdgeForm[
+            Directive[
+             GrayLevel[0], 
+             Opacity[0.7]]]], {
+           DiskBox[{-1., 1.}, 0.02261146496815286], 
+           InsetBox[
+            FormBox["\"a\"", TraditionalForm], 
+            Offset[{2, 2}, {-0.9773885350318472, 1.0226114649681528`}], 
+            ImageScaled[{0, 0}], BaseStyle -> "Graphics"]}, {
+           DiskBox[{0., 0.}, 0.02261146496815286], 
+           InsetBox[
+            FormBox["\"v\"", TraditionalForm], 
+            Offset[{2, 2}, {0.02261146496815286, 0.02261146496815286}], 
+            ImageScaled[{0, 0}], BaseStyle -> "Graphics"]}, {
+           DiskBox[{1., 1.}, 0.02261146496815286], 
+           InsetBox[
+            FormBox["\"b\"", TraditionalForm], 
+            Offset[{2, 2}, {1.0226114649681528`, 1.0226114649681528`}], 
+            ImageScaled[{0, 0}], BaseStyle -> "Graphics"]}, {
+           DiskBox[{-1., 2.}, 0.02261146496815286], 
+           InsetBox[
+            FormBox["\"u\"", TraditionalForm], 
+            Offset[{2, 2}, {-0.9773885350318472, 2.022611464968153}], 
+            ImageScaled[{0, 0}], BaseStyle -> "Graphics"]}, {
+           DiskBox[{1., 2.}, 0.02261146496815286], 
+           InsetBox[
+            FormBox["\"w\"", TraditionalForm], 
+            Offset[{2, 2}, {1.0226114649681528`, 2.022611464968153}], 
+            ImageScaled[{0, 0}], BaseStyle -> "Graphics"]}}}], 
+       MouseAppearanceTag["NetworkGraphics"]], AllowKernelInitialization -> 
+      False]], {
+    FormatType -> TraditionalForm, FrameTicks -> None, ImageSize -> 265, 
+     DefaultBaseStyle -> "NetworkGraphics"}], 
+   GraphicsBox[
+    NamespaceBox["NetworkGraphics", 
+     DynamicModuleBox[{Typeset`graph = HoldComplete[
+         Graph[{
+          "a", "v", "b", "u", "w"}, {{{1, 2}, {1, 2}, {3, 2}, {3, 2}, {4, 
+           1}, {4, 1}, {4, 3}, {5, 1}, {5, 3}, {5, 1}}, Null, {0, 1, 0, 1, 0, 
+           1, 2, 0, 1, 2}}, {
+          EdgeLabels -> {"EdgeTag"}, GraphLayout -> {"Dimension" -> 2}, 
+           ImageSize -> 265, 
+           VertexCoordinates -> {{-1, 1}, {0, 0}, {1, 1}, {-1, 2}, {1, 2}}, 
+           VertexLabels -> {"Name"}}]]}, 
+      TagBox[
+       GraphicsGroupBox[{{
+          Arrowheads[Medium], 
+          Directive[
+           Opacity[0.7], 
+           Hue[0.6, 0.7, 0.7], 
+           CapForm["Round"]], {
+           ArrowBox[
+            
+            BezierCurveBox[{{-1., 1.}, {-0.33555925281688537`, 
+             0.6644407471831183}, {0., 0.}}], 0.02261146496815286], 
+           InsetBox[
+            FormBox["0", TraditionalForm], {-0.43000000000000027`, 
+            0.5700000000000003}, 
+            ImageScaled[{0.5, 0.5}], BaseStyle -> "Graphics"]}, {
+           ArrowBox[
+            
+            BezierCurveBox[{{-1., 1.}, {-0.6644407471831183, 
+             0.33555925281688537`}, {0., 0.}}], 0.02261146496815286], 
+           InsetBox[
+            FormBox["1", TraditionalForm], {-0.5700000000000003, 
+            0.43000000000000027`}, 
+            ImageScaled[{0.5, 0.5}], BaseStyle -> "Graphics"]}, {
+           ArrowBox[
+            
+            BezierCurveBox[{{1., 1.}, {0.6644407471831183, 
+             0.33555925281688537`}, {0., 0.}}], 0.02261146496815286], 
+           InsetBox[
+            FormBox["0", TraditionalForm], {0.5700000000000003, 
+            0.43000000000000027`}, 
+            ImageScaled[{0.5, 0.5}], BaseStyle -> "Graphics"]}, {
+           ArrowBox[
+            
+            BezierCurveBox[{{1., 1.}, {0.33555925281688537`, 
+             0.6644407471831183}, {0., 0.}}], 0.02261146496815286], 
+           InsetBox[
+            FormBox["1", TraditionalForm], {0.43000000000000027`, 
+            0.5700000000000003}, 
+            ImageScaled[{0.5, 0.5}], BaseStyle -> "Graphics"]}, {
+           ArrowBox[
+            
+            BezierCurveBox[{{-1., 2.}, {-0.8355592528168836, 
+             1.5000000000000084`}, {-1., 1.}}], 0.02261146496815286], 
+           InsetBox[
+            FormBox["0", TraditionalForm], {-0.9299999999999999, 1.5}, 
+            ImageScaled[{0.5, 0.5}], BaseStyle -> "Graphics"]}, {
+           ArrowBox[
+            
+            BezierCurveBox[{{-1., 2.}, {-1.1644407471831206`, 
+             1.5000000000000018`}, {-1., 1.}}], 0.02261146496815286], 
+           InsetBox[
+            FormBox["1", TraditionalForm], {-1.07, 1.5}, 
+            ImageScaled[{0.5, 0.5}], BaseStyle -> "Graphics"]}, {
+           ArrowBox[{{-1., 2.}, {1., 1.}}, 0.02261146496815286], 
+           InsetBox[
+            FormBox["2", TraditionalForm], {0., 1.5}, 
+            ImageScaled[{0.5, 0.5}], BaseStyle -> "Graphics"]}, {
+           ArrowBox[
+            
+            BezierCurveBox[{{1., 2.}, {0.16444074718311655`, 
+             1.171118505633766}, {-1., 1.}}], 0.02261146496815286], 
+           InsetBox[
+            FormBox["0", TraditionalForm], {0.07000000000000009, 
+            1.3599999999999999`}, 
+            ImageScaled[{0.5, 0.5}], BaseStyle -> "Graphics"]}, {
+           ArrowBox[
+            
+            BezierCurveBox[{{1., 2.}, {-0.1644407471831108, 
+             1.8288814943662364`}, {-1., 1.}}], 0.02261146496815286], 
+           InsetBox[
+            FormBox["2", TraditionalForm], {-0.07000000000000028, 
+            1.6400000000000001`}, 
+            ImageScaled[{0.5, 0.5}], BaseStyle -> "Graphics"]}, {
+           ArrowBox[{{1., 2.}, {1., 1.}}, 0.02261146496815286], 
+           InsetBox[
+            FormBox["1", TraditionalForm], {1., 1.5}, 
+            ImageScaled[{0.5, 0.5}], BaseStyle -> "Graphics"]}}, {
+          Directive[
+           Hue[0.6, 0.5, 1.], 
+           EdgeForm[
+            Directive[
+             GrayLevel[0], 
+             Opacity[0.7]]]], {
+           DiskBox[{-1., 1.}, 0.02261146496815286], 
+           InsetBox[
+            FormBox["\"a\"", TraditionalForm], 
+            Offset[{2, 2}, {-0.9773885350318472, 1.0226114649681528`}], 
+            ImageScaled[{0, 0}], BaseStyle -> "Graphics"]}, {
+           DiskBox[{0., 0.}, 0.02261146496815286], 
+           InsetBox[
+            FormBox["\"v\"", TraditionalForm], 
+            Offset[{2, 2}, {0.02261146496815286, 0.02261146496815286}], 
+            ImageScaled[{0, 0}], BaseStyle -> "Graphics"]}, {
+           DiskBox[{1., 1.}, 0.02261146496815286], 
+           InsetBox[
+            FormBox["\"b\"", TraditionalForm], 
+            Offset[{2, 2}, {1.0226114649681528`, 1.0226114649681528`}], 
+            ImageScaled[{0, 0}], BaseStyle -> "Graphics"]}, {
+           DiskBox[{-1., 2.}, 0.02261146496815286], 
+           InsetBox[
+            FormBox["\"u\"", TraditionalForm], 
+            Offset[{2, 2}, {-0.9773885350318472, 2.022611464968153}], 
+            ImageScaled[{0, 0}], BaseStyle -> "Graphics"]}, {
+           DiskBox[{1., 2.}, 0.02261146496815286], 
+           InsetBox[
+            FormBox["\"w\"", TraditionalForm], 
+            Offset[{2, 2}, {1.0226114649681528`, 2.022611464968153}], 
+            ImageScaled[{0, 0}], BaseStyle -> "Graphics"]}}}], 
+       MouseAppearanceTag["NetworkGraphics"]], AllowKernelInitialization -> 
+      False]], {
+    FormatType -> TraditionalForm, FrameTicks -> None, ImageSize -> 265, 
+     DefaultBaseStyle -> "NetworkGraphics"}]},
+  "RowWithSeparator"]], "Output",
+ CellLabel->"Out[6]=",ExpressionUUID->"3284af29-d792-4c05-9938-2382c2f77f0c"]
+}, Open  ]],
+
+Cell["\<\
+Erase the tags while retaining every edge occurrence. The resulting directed \
+multigraphs are equal. Now restore the tags and compute the two boundaries. \
+The rows of the second matrix correspond to a and b, and the columns \
+correspond to u and w.\
+\>", "Text",ExpressionUUID->"91052047-fc00-4bd4-ac56-c4cfe7e16a06"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{
+   RowBox[{"ordinaryBoundaries", "[", "g_", "]"}], ":=", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"boundaryFromGraph", "[", 
+      RowBox[{"g", ",", 
+       RowBox[{"{", "\"\<v\>\"", "}"}], ",", 
+       RowBox[{"{", 
+        RowBox[{"\"\<a\>\"", ",", "\"\<b\>\""}], "}"}], ",", 
+       RowBox[{
+        SuperscriptBox[
+         RowBox[{"(", 
+          RowBox[{"-", "1"}], ")"}], "#1"], "&"}]}], "]"}], ",", 
+     RowBox[{"boundaryFromGraph", "[", 
+      RowBox[{"g", ",", 
+       RowBox[{"{", 
+        RowBox[{"\"\<a\>\"", ",", "\"\<b\>\""}], "}"}], ",", 
+       RowBox[{"{", 
+        RowBox[{"\"\<u\>\"", ",", "\"\<w\>\""}], "}"}], ",", 
+       RowBox[{
+        SuperscriptBox[
+         RowBox[{"(", 
+          RowBox[{"-", "1"}], ")"}], "#1"], "&"}]}], "]"}]}], "}"}]}], 
+  ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"endpoints", "[", "g_", "]"}], ":=", 
+   RowBox[{"Sort", "[", 
+    RowBox[{
+     RowBox[{"(", 
+      RowBox[{
+       RowBox[{"Most", "[", 
+        RowBox[{"List", "@@", "#1"}], "]"}], "&"}], ")"}], "/@", 
+     RowBox[{"EdgeList", "[", "g", "]"}]}], "]"}]}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{"{", 
+  RowBox[{
+   RowBox[{"SameQ", "@@", 
+    RowBox[{"endpoints", "/@", "deltaPair"}]}], ",", 
+   RowBox[{"MatrixForm", "/@", 
+    RowBox[{
+     RowBox[{"(", 
+      RowBox[{
+       RowBox[{"Last", "[", 
+        RowBox[{"ordinaryBoundaries", "[", "#1", "]"}], "]"}], "&"}], ")"}], "/@",
+      "deltaPair"}]}]}], "}"}]}], "Input",
+ CellLabel->"In[7]:=",ExpressionUUID->"5e6aab4a-da40-4bc2-a021-0cbd97f67310"],
+
+Cell[BoxData[
+ RowBox[{"{", 
+  RowBox[{"True", ",", 
+   RowBox[{"{", 
+    RowBox[{
+     TagBox[
+      RowBox[{"(", "\[NoBreak]", GridBox[{
+         {"0", "0"},
+         {"1", "1"}
+        },
+        GridBoxAlignment->{"Columns" -> {{Center}}, "Rows" -> {{Baseline}}},
+        GridBoxSpacings->{"Columns" -> {
+            Offset[0.27999999999999997`], {
+             Offset[0.7]}, 
+            Offset[0.27999999999999997`]}, "Rows" -> {
+            Offset[0.2], {
+             Offset[0.4]}, 
+            Offset[0.2]}}], "\[NoBreak]", ")"}],
+      Function[BoxForm`e$, 
+       MatrixForm[BoxForm`e$]]], ",", 
+     TagBox[
+      RowBox[{"(", "\[NoBreak]", GridBox[{
+         {"0", "2"},
+         {"1", 
+          RowBox[{"-", "1"}]}
+        },
+        GridBoxAlignment->{"Columns" -> {{Center}}, "Rows" -> {{Baseline}}},
+        GridBoxSpacings->{"Columns" -> {
+            Offset[0.27999999999999997`], {
+             Offset[0.7]}, 
+            Offset[0.27999999999999997`]}, "Rows" -> {
+            Offset[0.2], {
+             Offset[0.4]}, 
+            Offset[0.2]}}], "\[NoBreak]", ")"}],
+      Function[BoxForm`e$, 
+       MatrixForm[BoxForm`e$]]]}], "}"}]}], "}"}]], "Output",
+ CellLabel->"Out[7]=",ExpressionUUID->"1bfd997e-4d0c-4ec5-8f7e-7310f93caaf4"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"(", 
+   RowBox[{
+    RowBox[{"HomologyGroups", "[", 
+     RowBox[{"ChainComplex", "[", 
+      RowBox[{"ordinaryBoundaries", "[", "#1", "]"}], "]"}], "]"}], "&"}], 
+   ")"}], "/@", "deltaPair"}]], "Input",
+ CellLabel->"In[8]:=",ExpressionUUID->"8808ff76-ed55-43e1-97f0-f2c66862f1e3"],
+
+Cell[BoxData[
+ RowBox[{"{", 
+  RowBox[{
+   RowBox[{"\[LeftAssociation]", 
+    RowBox[{
+     RowBox[{"0", "\[Rule]", 
+      RowBox[{"{", 
+       RowBox[{"1", ",", 
+        RowBox[{"{", "}"}]}], "}"}]}], ",", 
+     RowBox[{"1", "\[Rule]", 
+      RowBox[{"{", 
+       RowBox[{"1", ",", 
+        RowBox[{"{", "}"}]}], "}"}]}], ",", 
+     RowBox[{"2", "\[Rule]", 
+      RowBox[{"{", 
+       RowBox[{"1", ",", 
+        RowBox[{"{", "}"}]}], "}"}]}]}], "\[RightAssociation]"}], ",", 
+   RowBox[{"\[LeftAssociation]", 
+    RowBox[{
+     RowBox[{"0", "\[Rule]", 
+      RowBox[{"{", 
+       RowBox[{"1", ",", 
+        RowBox[{"{", "}"}]}], "}"}]}], ",", 
+     RowBox[{"1", "\[Rule]", 
+      RowBox[{"{", 
+       RowBox[{"0", ",", 
+        RowBox[{"{", "2", "}"}]}], "}"}]}], ",", 
+     RowBox[{"2", "\[Rule]", 
+      RowBox[{"{", 
+       RowBox[{"0", ",", 
+        RowBox[{"{", "}"}]}], "}"}]}]}], "\[RightAssociation]"}]}], 
+  "}"}]], "Output",
+ CellLabel->"Out[8]=",ExpressionUUID->"1eb98dd2-0085-48ef-8fd1-0fbf3166b60b"]
+}, Open  ]],
+
+Cell["\<\
+In the first complex both triangle boundaries equal b. Thus a generates first \
+homology and u \[Minus] w generates second homology. In the second complex \
+the boundaries are b and 2a \[Minus] b. Their quotient leaves a class of \
+order two in degree one, and their independence kills the degree-two kernel. \
+Erasing the choice of first face would lose this distinction.\
+\>", "Text",ExpressionUUID->"d50ae429-592a-4b02-9e7b-7dde02f0c608"],
+
+Cell["A finite window on a simplicial set", "Section",ExpressionUUID->"ac87184e-abca-4958-bdf0-1bf9f55fe1d2"],
+
+Cell["\<\
+A simplicial set also has a degeneracy s\:1d62 on every n-simplex for 0 \
+\[LessEqual] i \[LessEqual] n. It repeats position i and raises the dimension \
+by one. The face identities still hold. Repeating two positions gives \
+s\:1d62s\:2c7c = s\:2c7c\:208a\:2081s\:1d62 for i \[LessEqual] j. Deleting a \
+position after repeating one has three possibilities. Deleting either copy \
+gives the original simplex. Deleting an earlier or later position commutes \
+past the repetition with the appropriate shift of index.\
+\>", "Text",ExpressionUUID->"c97ade35-066a-41d1-a4a2-3a5f416195fd"],
+
+Cell["\<\
+d\:1d62s\:2c7c = s\:2c7c\:208b\:2081d\:1d62  (i < j),      d\:2c7cs\:2c7c = d\
+\:2c7c\:208a\:2081s\:2c7c = id,      d\:1d62s\:2c7c = s\:2c7cd\:1d62\:208b\
+\:2081  (i > j + 1).\
+\>", "DisplayFormula",ExpressionUUID->"b9b327af-3dc4-48d4-ac50-0bc4244e3769"],
+
+Cell["\<\
+For the standard interval \[CapitalDelta][1], the n-simplices are the \
+nondecreasing binary words of length n + 1. The vertices are 0 and 1, and the \
+only nondegenerate edge is 01. The four words of length three give its entire \
+second level. The following constructs all three levels explicitly and checks \
+the simplicial identities within that window.\
+\>", "Text",ExpressionUUID->"d2b349cc-1289-4a46-b7a8-c0a847ec128c"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{"levels", "=", 
+   RowBox[{"Table", "[", 
+    RowBox[{
+     RowBox[{"Select", "[", 
+      RowBox[{
+       RowBox[{"Tuples", "[", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{"0", ",", "1"}], "}"}], ",", 
+         RowBox[{"k", "+", "1"}]}], "]"}], ",", "OrderedQ"}], "]"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"k", ",", "0", ",", "2"}], "}"}]}], "]"}]}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"interval", "=", 
+   RowBox[{"SimplicialSet", "[", 
+    RowBox[{"Join", "@@", "levels"}], "]"}]}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{"{", 
+  RowBox[{
+   RowBox[{"interval", "[", "\"\<Dimensions\>\"", "]"}], ",", 
+   RowBox[{"SimplicialSetQ", "[", 
+    RowBox[{"interval", ",", 
+     RowBox[{"\"\<AllowImplicitDegeneracies\>\"", "\[Rule]", "False"}]}], 
+    "]"}]}], "}"}]}], "Input",
+ CellLabel->"In[9]:=",ExpressionUUID->"4bbdb046-50d2-44a4-95d8-b65bdd217a1e"],
+
+Cell[BoxData[
+ RowBox[{"{", 
+  RowBox[{
+   RowBox[{"{", 
+    RowBox[{"2", ",", "3", ",", "4"}], "}"}], ",", "True"}], "}"}]], "Output",\
+
+ CellLabel->"Out[9]=",ExpressionUUID->"812fe71a-c0ce-4b85-a60a-0406bd4d9897"]
+}, Open  ]],
+
+Cell["\<\
+The sparse face and degeneracy matrices are indexed by degree and by the \
+operator. Read each nonzero entry as a tagged arrow and name each vertex by \
+its word. The graph on the left shows the first two levels. The graph on the \
+right isolates the word 001 and its faces. It displays the two downward \
+arrows from 001 to 01 and the upward arrow from 01 back to 001. The full \
+graph through degree two is stored in intervalGraph.\
+\>", "Text",ExpressionUUID->"60ff7149-07fe-4cf9-80a8-f2275e8f3385"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{
+   RowBox[{"wordName", "[", "w_", "]"}], ":=", 
+   RowBox[{"StringJoin", "[", 
+    RowBox[{"ToString", "/@", "w"}], "]"}]}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"wordNames", "=", 
+   RowBox[{"Map", "[", 
+    RowBox[{"wordName", ",", "levels", ",", 
+     RowBox[{"{", "2", "}"}]}], "]"}]}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"mapArrows", "[", 
+    RowBox[{"blocks_", ",", "from_", ",", "to_", ",", "label_"}], "]"}], ":=", 
+   RowBox[{"Flatten", "[", 
+    RowBox[{"Table", "[", 
+     RowBox[{
+      RowBox[{
+       RowBox[{"(", 
+        RowBox[{
+         TemplateBox[{
+           RowBox[{"wordNames", "\[LeftDoubleBracket]", 
+             RowBox[{
+               RowBox[{"k", "+", "from"}], ",", 
+               RowBox[{"Last", "[", "#1", "]"}]}], "\[RightDoubleBracket]"}], 
+           
+           RowBox[{"wordNames", "\[LeftDoubleBracket]", 
+             RowBox[{
+               RowBox[{"k", "+", "to"}], ",", 
+               RowBox[{"First", "[", "#1", "]"}]}], "\[RightDoubleBracket]"}], 
+           RowBox[{"label", "<>", 
+             RowBox[{"ToString", "[", 
+               RowBox[{"i", "-", "1"}], "]"}]}]},
+          "DirectedEdge"], "&"}], ")"}], "/@", 
+       RowBox[{
+        RowBox[{"blocks", "\[LeftDoubleBracket]", 
+         RowBox[{"k", ",", "i"}], "\[RightDoubleBracket]"}], 
+        "[", "\"\<NonzeroPositions\>\"", "]"}]}], ",", 
+      RowBox[{"{", 
+       RowBox[{"k", ",", 
+        RowBox[{"Length", "[", "blocks", "]"}]}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{"i", ",", 
+        RowBox[{"Length", "[", 
+         RowBox[{
+         "blocks", "\[LeftDoubleBracket]", "k", "\[RightDoubleBracket]"}], 
+         "]"}]}], "}"}]}], "]"}], "]"}]}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"intervalGraph", "=", 
+   RowBox[{"EdgeTaggedGraph", "[", 
+    RowBox[{
+     RowBox[{"Flatten", "[", "wordNames", "]"}], ",", 
+     RowBox[{"Join", "[", 
+      RowBox[{
+       RowBox[{"mapArrows", "[", 
+        RowBox[{
+         RowBox[{"interval", "[", "\"\<FaceBlocks\>\"", "]"}], ",", "1", ",", 
+         "0", ",", "\"\<d\>\""}], "]"}], ",", 
+       RowBox[{"mapArrows", "[", 
+        RowBox[{
+         RowBox[{"interval", "[", "\"\<DegeneracyBlocks\>\"", "]"}], ",", "0",
+          ",", "1", ",", "\"\<s\>\""}], "]"}]}], "]"}], ",", 
+     RowBox[{"VertexLabels", "\[Rule]", "\"\<Name\>\""}], ",", 
+     RowBox[{"EdgeLabels", "\[Rule]", "\"\<EdgeTag\>\""}]}], "]"}]}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"windows", "=", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"Join", "@@", 
+      RowBox[{"Take", "[", 
+       RowBox[{"wordNames", ",", "2"}], "]"}]}], ",", 
+     RowBox[{"{", 
+      RowBox[{"\"\<00\>\"", ",", "\"\<01\>\"", ",", "\"\<001\>\""}], "}"}]}], 
+    "}"}]}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"layouts", "=", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"Association", "[", 
+      RowBox[{
+       RowBox[{"\"\<0\>\"", "\[Rule]", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0"}], "}"}]}], ",", 
+       RowBox[{"\"\<1\>\"", "\[Rule]", 
+        RowBox[{"{", 
+         RowBox[{"2.6`", ",", "0"}], "}"}]}], ",", 
+       RowBox[{"\"\<00\>\"", "\[Rule]", 
+        RowBox[{"{", 
+         RowBox[{
+          RowBox[{"-", "0.3`"}], ",", "1.5`"}], "}"}]}], ",", 
+       RowBox[{"\"\<01\>\"", "\[Rule]", 
+        RowBox[{"{", 
+         RowBox[{"1.3`", ",", "1.5`"}], "}"}]}], ",", 
+       RowBox[{"\"\<11\>\"", "\[Rule]", 
+        RowBox[{"{", 
+         RowBox[{"2.9`", ",", "1.5`"}], "}"}]}]}], "]"}], ",", 
+     RowBox[{"Association", "[", 
+      RowBox[{
+       RowBox[{"\"\<00\>\"", "\[Rule]", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0"}], "}"}]}], ",", 
+       RowBox[{"\"\<01\>\"", "\[Rule]", 
+        RowBox[{"{", 
+         RowBox[{"2", ",", "0"}], "}"}]}], ",", 
+       RowBox[{"\"\<001\>\"", "\[Rule]", 
+        RowBox[{"{", 
+         RowBox[{"1", ",", "1.5`"}], "}"}]}]}], "]"}]}], "}"}]}], ";"}], 
+"\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"windowGraph", "[", 
+    RowBox[{"vertices_", ",", "layout_"}], "]"}], ":=", 
+   RowBox[{"With", "[", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"g", "=", 
+       RowBox[{"Subgraph", "[", 
+        RowBox[{"intervalGraph", ",", "vertices"}], "]"}]}], "}"}], ",", 
+     RowBox[{"Graph", "[", 
+      RowBox[{"g", ",", 
+       RowBox[{"VertexCoordinates", "\[Rule]", 
+        RowBox[{"Lookup", "[", 
+         RowBox[{"layout", ",", 
+          RowBox[{"VertexList", "[", "g", "]"}]}], "]"}]}], ",", 
+       RowBox[{"ImageSize", "\[Rule]", 
+        RowBox[{"{", 
+         RowBox[{"270", ",", "185"}], "}"}]}], ",", 
+       RowBox[{"EdgeLabels", "\[Rule]", 
+        RowBox[{
+         RowBox[{"(", 
+          RowBox[{
+           RowBox[{"#1", "\[Rule]", 
+            RowBox[{"Placed", "[", 
+             RowBox[{
+              RowBox[{"Last", "[", "#1", "]"}], ",", 
+              RowBox[{"Switch", "[", 
+               RowBox[{
+                RowBox[{"Last", "[", "#1", "]"}], ",", "\"\<d0\>\"", ",", 
+                "0.22`", ",", "\"\<d1\>\"", ",", "0.75`", ",", "_", ",", 
+                "0.5`"}], "]"}]}], "]"}]}], "&"}], ")"}], "/@", 
+         RowBox[{"EdgeList", "[", "g", "]"}]}]}]}], "]"}]}], "]"}]}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{"Row", "[", 
+  RowBox[{
+   RowBox[{"MapThread", "[", 
+    RowBox[{"windowGraph", ",", 
+     RowBox[{"{", 
+      RowBox[{"windows", ",", "layouts"}], "}"}]}], "]"}], ",", 
+   TemplateBox[{18},
+    "Spacer1"]}], "]"}]}], "Input",
+ CellLabel->"In[10]:=",ExpressionUUID->"dcff58ed-c688-46b0-9e59-33bef13a16b5"],
+
+Cell[BoxData[
+ TemplateBox[{
+   TemplateBox[{18}, "Spacer1"], 
+   GraphicsBox[
+    NamespaceBox["NetworkGraphics", 
+     DynamicModuleBox[{Typeset`graph = HoldComplete[
+         Graph[{
+          "0", "1", "00", "01", "11"}, {{{3, 1}, {3, 1}, {1, 3}, {4, 2}, {4, 
+           1}, {5, 2}, {5, 2}, {2, 5}}, Null, {
+           "d0", "d1", "s0", "d0", "d1", "d0", "d1", "s0"}}, {
+          EdgeLabels -> {
+            "EdgeTag", DirectedEdge["0", "00", "s0"] -> Placed["s0", 0.5], 
+             DirectedEdge["01", "0", "d1"] -> Placed["d1", 0.75], 
+             DirectedEdge["1", "11", "s0"] -> Placed["s0", 0.5], 
+             DirectedEdge["11", "1", "d0"] -> Placed["d0", 0.22], 
+             DirectedEdge["00", "0", "d1"] -> Placed["d1", 0.75], 
+             DirectedEdge["00", "0", "d0"] -> Placed["d0", 0.22], 
+             DirectedEdge["01", "1", "d0"] -> Placed["d0", 0.22], 
+             DirectedEdge["11", "1", "d1"] -> Placed["d1", 0.75]}, 
+           GraphLayout -> {"Dimension" -> 2}, ImageSize -> {270, 185}, 
+           VertexCoordinates -> {{0, 0}, {2.6, 0}, {-0.3, 1.5}, {1.3, 1.5}, {
+             2.9, 1.5}}, VertexLabels -> {"Name"}}]]}, 
+      TagBox[
+       GraphicsGroupBox[{{
+          Arrowheads[Medium], 
+          Directive[
+           Opacity[0.7], 
+           Hue[0.6, 0.7, 0.7], 
+           CapForm["Round"]], {
+           ArrowBox[
+            
+            BezierCurveBox[{{0., 0.}, {-0.3966611207746758, 
+             0.7006677758450692}, {-0.3, 1.5}}], 0.0316568047337278], 
+           InsetBox[
+            FormBox["\"s0\"", TraditionalForm], 
+            Offset[{0, 2}, {-0.25500000000000006`, 0.729}], 
+            ImageScaled[{0.5, 0}], BaseStyle -> "Graphics"]}, {
+           ArrowBox[
+            
+            BezierCurveBox[{{2.6, 0.}, {2.5033388792253257`, 
+             0.799332224154948}, {2.9, 1.5}}], 0.0316568047337278], 
+           InsetBox[
+            FormBox["\"s0\"", TraditionalForm], 
+            Offset[{0, 2}, {2.6450000000000005`, 0.7709999999999998}], 
+            ImageScaled[{0.5, 0}], BaseStyle -> "Graphics"]}, {
+           ArrowBox[
+            
+            BezierCurveBox[{{-0.3, 1.5}, {0.09666112077467579, 
+             0.7993322241549377}, {0., 0.}}], 0.0316568047337278], 
+           InsetBox[
+            FormBox["\"d0\"", TraditionalForm], 
+            Offset[{0, 2}, {-0.13993560284595427`, 1.197073524362675}], 
+            ImageScaled[{0.5, 0}], BaseStyle -> "Graphics"]}, {
+           ArrowBox[{{-0.3, 1.5}, {0., 0.}}, 0.0316568047337278], 
+           InsetBox[
+            FormBox["\"d1\"", TraditionalForm], 
+            Offset[{0, 2}, {-0.075, 0.375}], 
+            ImageScaled[{0.5, 0}], BaseStyle -> "Graphics"]}, {
+           ArrowBox[{{1.3, 1.5}, {0., 0.}}, 0.0316568047337278], 
+           InsetBox[
+            FormBox["\"d1\"", TraditionalForm], 
+            Offset[{0, 2}, {0.325, 0.375}], 
+            ImageScaled[{0.5, 0}], BaseStyle -> "Graphics"]}, {
+           ArrowBox[{{1.3, 1.5}, {2.6, 0.}}, 0.0316568047337278], 
+           InsetBox[
+            FormBox["\"d0\"", TraditionalForm], 
+            Offset[{0, 2}, {1.586, 1.17}], 
+            ImageScaled[{0.5, 0}], BaseStyle -> "Graphics"]}, {
+           ArrowBox[
+            
+            BezierCurveBox[{{2.9, 1.5}, {2.996661120774672, 
+             0.7006677758450539}, {2.6, 0.}}], 0.0316568047337278], 
+           InsetBox[
+            FormBox["\"d0\"", TraditionalForm], 
+            Offset[{0, 2}, {2.931241568281687, 1.1588123312755285`}], 
+            ImageScaled[{0.5, 0}], BaseStyle -> "Graphics"]}, {
+           ArrowBox[{{2.9, 1.5}, {2.6, 0.}}, 0.0316568047337278], 
+           InsetBox[
+            FormBox["\"d1\"", TraditionalForm], 
+            Offset[{0, 2}, {2.6750000000000003`, 0.375}], 
+            ImageScaled[{0.5, 0}], BaseStyle -> "Graphics"]}}, {
+          Directive[
+           Hue[0.6, 0.5, 1.], 
+           EdgeForm[
+            Directive[
+             GrayLevel[0], 
+             Opacity[0.7]]]], {
+           DiskBox[{0., 0.}, 0.0316568047337278], 
+           InsetBox[
+            FormBox["\"0\"", TraditionalForm], 
+            Offset[{2, 2}, {0.0316568047337278, 0.0316568047337278}], 
+            ImageScaled[{0, 0}], BaseStyle -> "Graphics"]}, {
+           DiskBox[{2.6, 0.}, 0.0316568047337278], 
+           InsetBox[
+            FormBox["\"1\"", TraditionalForm], 
+            Offset[{2, 2}, {2.631656804733728, 0.0316568047337278}], 
+            ImageScaled[{0, 0}], BaseStyle -> "Graphics"]}, {
+           DiskBox[{-0.3, 1.5}, 0.0316568047337278], 
+           InsetBox[
+            FormBox["\"00\"", TraditionalForm], 
+            Offset[{2, 2}, {-0.2683431952662722, 1.5316568047337278`}], 
+            ImageScaled[{0, 0}], BaseStyle -> "Graphics"]}, {
+           DiskBox[{1.3, 1.5}, 0.0316568047337278], 
+           InsetBox[
+            FormBox["\"01\"", TraditionalForm], 
+            Offset[{2, 2}, {1.3316568047337278`, 1.5316568047337278`}], 
+            ImageScaled[{0, 0}], BaseStyle -> "Graphics"]}, {
+           DiskBox[{2.9, 1.5}, 0.0316568047337278], 
+           InsetBox[
+            FormBox["\"11\"", TraditionalForm], 
+            Offset[{2, 2}, {2.931656804733728, 1.5316568047337278`}], 
+            ImageScaled[{0, 0}], BaseStyle -> "Graphics"]}}}], 
+       MouseAppearanceTag["NetworkGraphics"]], AllowKernelInitialization -> 
+      False]], {
+    FormatType -> TraditionalForm, FrameTicks -> None, 
+     ImageSize -> {270, 185}, DefaultBaseStyle -> "NetworkGraphics"}], 
+   GraphicsBox[
+    NamespaceBox["NetworkGraphics", 
+     DynamicModuleBox[{Typeset`graph = HoldComplete[
+         Graph[{
+          "00", "01", "001"}, {{{3, 2}, {3, 2}, {3, 1}, {2, 3}}, Null, {
+           "d0", "d1", "d2", "s0"}}, {
+          EdgeLabels -> {
+            "EdgeTag", DirectedEdge["001", "01", "d0"] -> Placed["d0", 0.22], 
+             DirectedEdge["001", "01", "d1"] -> Placed["d1", 0.75], 
+             DirectedEdge["01", "001", "s0"] -> Placed["s0", 0.5], 
+             DirectedEdge["001", "00", "d2"] -> Placed["d2", 0.5]}, 
+           GraphLayout -> {"Dimension" -> 2}, ImageSize -> {270, 185}, 
+           VertexCoordinates -> {{0, 0}, {2, 0}, {1, 1.5}}, 
+           VertexLabels -> {"Name"}}]]}, 
+      TagBox[
+       GraphicsGroupBox[{{
+          Arrowheads[Medium], 
+          Directive[
+           Opacity[0.7], 
+           Hue[0.6, 0.7, 0.7], 
+           CapForm["Round"]], {
+           ArrowBox[
+            
+            BezierCurveBox[{{2., 0.}, {1.2533388792253324`, 
+             0.5855592528168779}, {1., 1.5}}], 0.02261146496815286], 
+           InsetBox[
+            FormBox["\"s0\"", TraditionalForm], 
+            Offset[{0, 2}, {1.395, 0.68}], 
+            ImageScaled[{0.5, 0}], BaseStyle -> "Graphics"]}, {
+           ArrowBox[{{1., 1.5}, {0., 0.}}, 0.02261146496815286], 
+           InsetBox[
+            FormBox["\"d2\"", TraditionalForm], 
+            Offset[{0, 2}, {0.5, 0.75}], 
+            ImageScaled[{0.5, 0}], BaseStyle -> "Graphics"]}, {
+           ArrowBox[
+            
+            BezierCurveBox[{{1., 1.5}, {1.7466611207746712`, 
+             0.914440747183118}, {2., 0.}}], 0.02261146496815286], 
+           InsetBox[
+            FormBox["\"d0\"", TraditionalForm], 
+            Offset[{0, 2}, {1.3103576975051319`, 1.241711582964346}], 
+            ImageScaled[{0.5, 0}], BaseStyle -> "Graphics"]}, {
+           ArrowBox[{{1., 1.5}, {2., 0.}}, 0.02261146496815286], 
+           InsetBox[
+            FormBox["\"d1\"", TraditionalForm], 
+            Offset[{0, 2}, {1.75, 0.375}], 
+            ImageScaled[{0.5, 0}], BaseStyle -> "Graphics"]}}, {
+          Directive[
+           Hue[0.6, 0.5, 1.], 
+           EdgeForm[
+            Directive[
+             GrayLevel[0], 
+             Opacity[0.7]]]], {
+           DiskBox[{0., 0.}, 0.02261146496815286], 
+           InsetBox[
+            FormBox["\"00\"", TraditionalForm], 
+            Offset[{2, 2}, {0.02261146496815286, 0.02261146496815286}], 
+            ImageScaled[{0, 0}], BaseStyle -> "Graphics"]}, {
+           DiskBox[{2., 0.}, 0.02261146496815286], 
+           InsetBox[
+            FormBox["\"01\"", TraditionalForm], 
+            Offset[{2, 2}, {2.022611464968153, 0.02261146496815286}], 
+            ImageScaled[{0, 0}], BaseStyle -> "Graphics"]}, {
+           DiskBox[{1., 1.5}, 0.02261146496815286], 
+           InsetBox[
+            FormBox["\"001\"", TraditionalForm], 
+            Offset[{2, 2}, {1.0226114649681528`, 1.5226114649681528`}], 
+            ImageScaled[{0, 0}], BaseStyle -> "Graphics"]}}}], 
+       MouseAppearanceTag["NetworkGraphics"]], AllowKernelInitialization -> 
+      False]], {
+    FormatType -> TraditionalForm, FrameTicks -> None, 
+     ImageSize -> {270, 185}, DefaultBaseStyle -> "NetworkGraphics"}]},
+  "RowWithSeparator"]], "Output",
+ CellLabel->"Out[10]=",ExpressionUUID->"5164a80c-8817-4780-b739-191607342dc2"]
+}, Open  ]],
+
+Cell["\<\
+Every simplex is uniquely obtained from a nondegenerate simplex y by an \
+order-preserving surjection from [n] onto [m], where [k] = {0, \[Ellipsis], \
+k} and m is the dimension of y. The surjection specifies which positions are \
+repeated. Consequently finitely many nondegenerate simplices, together with \
+the compatible indexed faces of those generators, can describe an infinite \
+tower. Each face must itself be recorded in this normal form because a \
+nondegenerate simplex can have a degenerate face. For instance, in the \
+simplicial sphere \[CapitalDelta][2]/\[PartialD]\[CapitalDelta][2] all three \
+faces of the nondegenerate triangle are the degenerate edge at the unique \
+vertex.\
+\>", "Text",ExpressionUUID->"28b0ead7-5f4f-4e53-9f7e-06573b280d54"],
+
+Cell["\<\
+The cutoff refers to the highest nondegenerate dimension. A finite list of \
+complete levels has many possible extensions. Declaring that all simplices \
+above the cutoff are forced degeneracies selects the skeletal extension. For \
+homology, the normalized chain complex uses the nondegenerate generators as a \
+basis. In its alternating face boundary, a degenerate face contributes zero.\
+\>", "Text",ExpressionUUID->"91b65676-9ff8-4289-93f8-f868ee334ec8"],
+
+Cell["\<\
+The paclet stores finite face and degeneracy blocks. With implicit \
+degeneracies allowed, the validator asks whether the displayed simplices and \
+maps embed into a simplicial set. It may add targets for missing degeneracies \
+while keeping distinct displayed simplices distinct. With implicit \
+degeneracies disabled, every operator within the stored degrees must already \
+be a total map. Both interpretations concern the given window. Neither fixes \
+the possible addition of new nondegenerate generators in higher degrees.\
+\>", "Text",ExpressionUUID->"91f84c8d-03c3-485b-a893-bae5298f5b26"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{"edgeWindow", "=", 
+   RowBox[{"SimplicialSet", "[", 
+    RowBox[{"{", 
+     RowBox[{"{", 
+      RowBox[{"0", ",", "1"}], "}"}], "}"}], "]"}]}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{"{", 
+  RowBox[{
+   RowBox[{"SimplicialSetQ", "[", "edgeWindow", "]"}], ",", 
+   RowBox[{"SimplicialSetQ", "[", 
+    RowBox[{"edgeWindow", ",", 
+     RowBox[{"\"\<AllowImplicitDegeneracies\>\"", "\[Rule]", "False"}]}], 
+    "]"}], ",", 
+   RowBox[{"SimplicialSetQ", "[", 
+    RowBox[{"interval", ",", 
+     RowBox[{"\"\<AllowImplicitDegeneracies\>\"", "\[Rule]", "False"}]}], 
+    "]"}]}], "}"}]}], "Input",
+ CellLabel->"In[11]:=",ExpressionUUID->"00219e4c-b005-4a2e-8581-ff9f76c420be"],
+
+Cell[BoxData[
+ RowBox[{"{", 
+  RowBox[{"True", ",", "False", ",", "True"}], "}"}]], "Output",
+ CellLabel->"Out[11]=",ExpressionUUID->"4b5a4ae7-a077-4bfc-b3ec-586a513cc7a8"]
+}, Open  ]],
+
+Cell["\<\
+Some missing arrows cannot be supplied consistently. Let a and b be distinct \
+loops at v. For each loop e declare a triangle s\:2080e whose three faces are \
+e, and leave s\:2080v unspecified. The identity d\:2082s\:2080e = s\:2080d\
+\:2081e forces both a and b to equal s\:2080v. The following blocks give that \
+obstruction explicitly.\
+\>", "Text",ExpressionUUID->"b90cf534-5198-4d15-b8ab-f1bdbdf6e91e"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{"ends", "=", 
+   RowBox[{"SparseArray", "[", 
+    RowBox[{"{", 
+     RowBox[{"{", 
+      RowBox[{"1", ",", "1"}], "}"}], "}"}], "]"}]}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"identity", "=", 
+   RowBox[{"IdentityMatrix", "[", 
+    RowBox[{"2", ",", "SparseArray"}], "]"}]}], 
+  ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"inconsistent", "=", 
+   RowBox[{"SimplicialData", "[", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{
+       RowBox[{"{", 
+        RowBox[{"ends", ",", "ends"}], "}"}], ",", 
+       RowBox[{"{", 
+        RowBox[{"identity", ",", "identity", ",", "identity"}], "}"}]}], 
+      "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{
+       RowBox[{"{", 
+        RowBox[{"SparseArray", "[", 
+         RowBox[{
+          RowBox[{"{", "}"}], ",", 
+          RowBox[{"{", 
+           RowBox[{"2", ",", "1"}], "}"}]}], "]"}], "}"}], ",", 
+       RowBox[{"{", 
+        RowBox[{"identity", ",", 
+         RowBox[{"SparseArray", "[", 
+          RowBox[{
+           RowBox[{"{", "}"}], ",", 
+           RowBox[{"{", 
+            RowBox[{"2", ",", "2"}], "}"}]}], "]"}]}], "}"}]}], "}"}]}], 
+    "]"}]}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{"SimplicialSetQ", "[", "inconsistent", "]"}]}], "Input",
+ CellLabel->"In[12]:=",ExpressionUUID->"5a343699-49ae-471c-8a0a-be80d6271cab"],
+
+Cell[BoxData["False"], "Output",
+ CellLabel->"Out[12]=",ExpressionUUID->"6950db7c-6b2d-40a5-a7c7-d9e4f4588443"]
+}, Open  ]],
+
+Cell["Twisted torsion distinguishes lens spaces", "Section",ExpressionUUID->"afdb3534-8529-4b03-b396-b20d6a0f2a4f"],
+
+Cell["\<\
+For a finite based acyclic chain complex over a field, the even and odd chain \
+spaces have the same dimension. A contracting homotopy h can be chosen with \
+\[PartialD]h + h\[PartialD] = 1 and h\.b2 = 0. Then (\[PartialD] + h)\.b2 = \
+1. Its determinant from even to odd gives Reidemeister torsion up to sign, in \
+Milnor\[CloseCurlyQuote]s convention. This is the precise parity \
+interpretation. The boundary on its own squares to zero. With nonzero \
+homology, obtaining a scalar also requires bases for the homology spaces.\
+\>", "Text",ExpressionUUID->"b116b487-0aad-4702-a794-f7a5edaac3a6"],
+
+Cell["\<\
+We can already twist the indexed face graph of a \[CapitalDelta]-complex. \
+Choose a vector space at each vertex and an invertible transport along each \
+oriented edge. On every triangle, transport along the first two sides must \
+equal transport along the third. Give each simplex the fiber over its first \
+vertex. The face d\:2080 drops that vertex, so its contribution uses \
+transport along the first edge, from vertex 0 to vertex 1. The other faces \
+keep the same first vertex and use the identity. Multiplying each \
+contribution by its alternating sign gives the twisted boundary.\
+\>", "Text",ExpressionUUID->"2f71a9d7-f185-4a44-95fc-6f7ffaf654dc"],
+
+Cell["\<\
+For a circle with one vertex v and one loop e, the face graph has two arrows \
+from e to v. Take a one-dimensional fiber and let going once around e \
+multiply it by z. Then d\:2080 contributes z and d\:2081 contributes \
+\[Minus]1. For z different from one the resulting map is invertible, so the \
+two-term complex is acyclic. Its inverse determinant is the torsion of the \
+circle with this transport.\
+\>", "Text",ExpressionUUID->"3b82b5c1-e413-4402-818f-c2455c53e4f4"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{"circleGraph", "=", 
+   RowBox[{"EdgeTaggedGraph", "[", 
+    RowBox[{
+     RowBox[{"indexedFaces", "[", 
+      RowBox[{"\"\<e\>\"", ",", 
+       RowBox[{"{", 
+        RowBox[{"\"\<v\>\"", ",", "\"\<v\>\""}], "}"}]}], "]"}], ",", 
+     RowBox[{"VertexLabels", "\[Rule]", "\"\<Name\>\""}], ",", 
+     RowBox[{"EdgeLabels", "\[Rule]", "\"\<EdgeTag\>\""}], ",", 
+     RowBox[{"ImageSize", "\[Rule]", "190"}]}], "]"}]}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"circleBoundary", "=", 
+   RowBox[{"boundaryFromGraph", "[", 
+    RowBox[{"circleGraph", ",", 
+     RowBox[{"{", "\"\<v\>\"", "}"}], ",", 
+     RowBox[{"{", "\"\<e\>\"", "}"}], ",", 
+     RowBox[{
+      RowBox[{"If", "[", 
+       RowBox[{
+        RowBox[{"#1", "\[Equal]", "0"}], ",", "z", ",", 
+        RowBox[{"-", "1"}]}], "]"}], "&"}]}], "]"}]}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{"{", 
+  RowBox[{"circleGraph", ",", "circleBoundary", ",", 
+   FractionBox["1", 
+    RowBox[{"Det", "[", "circleBoundary", "]"}]]}], "}"}]}], "Input",
+ CellLabel->"In[13]:=",ExpressionUUID->"71c1a251-96eb-4e3d-9acb-19838f26ce3e"],
+
+Cell[BoxData[
+ RowBox[{"{", 
+  RowBox[{
+   GraphicsBox[
+    NamespaceBox["NetworkGraphics",
+     DynamicModuleBox[{Typeset`graph = HoldComplete[
+       Graph[{"e", "v"}, {{{1, 2}, {1, 2}}, Null, {0, 1}}, {
+        EdgeLabels -> {"EdgeTag"}, ImageSize -> 190, 
+         VertexLabels -> {"Name"}}]]}, 
+      TagBox[GraphicsGroupBox[{
+         {Hue[0.6, 0.7, 0.7], Opacity[0.7], CapForm["Round"], Arrowheads[
+          Medium], {
+           ArrowBox[
+            BezierCurveBox[{{1., 0.}, {
+             0.5000000000000006, -0.16444074718311627`}, {0., 
+             1.2246467991473532`*^-16}}], 0.01273], 
+           InsetBox["0", {0.5000000000000001, -0.07}, ImageScaled[{0.5, 0.5}],
+            
+            BaseStyle->"Graphics"]}, {
+           ArrowBox[
+            BezierCurveBox[{{1., 0.}, {0.5000000000000001, 
+             0.16444074718311646`}, {0., 1.2246467991473532`*^-16}}], 
+            0.01273], 
+           InsetBox["1", {0.5000000000000001, 0.07000000000000012}, 
+            ImageScaled[{0.5, 0.5}],
+            BaseStyle->"Graphics"]}}, 
+         {Hue[0.6, 0.5, 1.], EdgeForm[{GrayLevel[0], Opacity[
+          0.7]}], {DiskBox[{1., 0.}, 0.01273], 
+           InsetBox["\<\"e\"\>", Offset[{2, 2}, {1.01273, 0.01273}], 
+            ImageScaled[{0, 0}],
+            BaseStyle->"Graphics"]}, {
+           DiskBox[{0., 1.2246467991473532`*^-16}, 0.01273], 
+           InsetBox["\<\"v\"\>", 
+            Offset[{2, 2}, {0.01273, 0.012730000000000123}], ImageScaled[{0, 0}],
+            BaseStyle->"Graphics"]}}}],
+       MouseAppearanceTag["NetworkGraphics"]],
+      AllowKernelInitialization->False]],
+    DefaultBaseStyle->"NetworkGraphics",
+    FormatType->TraditionalForm,
+    FrameTicks->None,
+    ImageSize->190], ",", 
+   RowBox[{"{", 
+    RowBox[{"{", 
+     RowBox[{
+      RowBox[{"-", "1"}], "+", "z"}], "}"}], "}"}], ",", 
+   FractionBox["1", 
+    RowBox[{
+     RowBox[{"-", "1"}], "+", "z"}]]}], "}"}]], "Output",
+ CellLabel->"Out[13]=",ExpressionUUID->"67f57bd8-0ebc-46b6-aa7e-6a540a1eec07"]
+}, Open  ]],
+
+Cell["\<\
+The same determinant can be computed without finding a contraction. In a \
+finite based acyclic chain complex over a field, select a maximal independent \
+set of columns of each boundary map. In degree n the chosen columns of the \
+incoming boundary give a basis of its image. Append the coordinate vectors \
+indexed by the chosen columns of the outgoing boundary. Their images form a \
+basis of the next boundary space. Exactness then says the concatenated \
+vectors form a basis of the whole chain group.\
+\>", "Text",ExpressionUUID->"53cb3922-053a-4ab8-9e88-7cd7ba956698"],
+
+Cell["\<\
+Let P\:2099 be the matrix of this basis in the original coordinates. The \
+torsion is the product of det(P\:2099) with exponent \[Minus]1 in even \
+degrees and +1 in odd degrees, up to sign. The calculation below uses exact \
+algebraic entries and positive-dimensional chain groups. It checks \
+compatibility of matrix sizes, that each consecutive product is zero, and \
+exactness in each degree. It writes the basis vectors as rows, which gives \
+the same determinant by transposition.\
+\>", "Text",ExpressionUUID->"6e9c27b1-215e-4987-aef5-b12e6bc50d5d"],
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{
+   RowBox[{"columnPivots", "[", "m_", "]"}], ":=", 
+   RowBox[{"Cases", "[", 
+    RowBox[{
+     RowBox[{
+      RowBox[{"(", 
+       RowBox[{
+        RowBox[{"FirstPosition", "[", 
+         RowBox[{"#1", ",", 
+          RowBox[{"Except", "[", "0", "]"}], ",", 
+          RowBox[{"Missing", "[", "]"}], ",", 
+          RowBox[{"{", "1", "}"}], ",", 
+          RowBox[{"Heads", "\[Rule]", "False"}]}], "]"}], "&"}], ")"}], "/@", 
+      
+      RowBox[{"Map", "[", 
+       RowBox[{"RootReduce", ",", 
+        RowBox[{"RowReduce", "[", "m", "]"}], ",", 
+        RowBox[{"{", "2", "}"}]}], "]"}]}], ",", 
+     RowBox[{
+      RowBox[{"{", "j_", "}"}], "\[RuleDelayed]", "j"}]}], "]"}]}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"basedTorsion", "[", "boundaries_List", "]"}], ":=", 
+   RowBox[{"Module", "[", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{
+      "d", ",", "dims", ",", "pivots", ",", "incoming", ",", "products", ",", 
+       "basisRows"}], "}"}], ",", 
+     RowBox[{
+      RowBox[{"If", "[", 
+       RowBox[{
+        RowBox[{
+         RowBox[{"boundaries", "===", 
+          RowBox[{"{", "}"}]}], "||", 
+         RowBox[{"!", 
+          RowBox[{"AllTrue", "[", 
+           RowBox[{"boundaries", ",", 
+            RowBox[{
+             RowBox[{"MatrixQ", "[", 
+              RowBox[{"#1", ",", 
+               RowBox[{"Function", "[", 
+                RowBox[{"a", ",", 
+                 RowBox[{
+                  RowBox[{"TrueQ", "[", 
+                   RowBox[{"a", "\[Element]", "Algebraics"}], "]"}], "&&", 
+                  RowBox[{
+                   RowBox[{"Precision", "[", "a", "]"}], "===", 
+                   "\[Infinity]"}]}]}], "]"}]}], "]"}], "&"}]}], "]"}]}]}], ",", 
+        RowBox[{"Return", "[", "$Failed", "]"}]}], "]"}], ";", 
+      RowBox[{"d", "=", 
+       RowBox[{"Map", "[", 
+        RowBox[{"RootReduce", ",", 
+         RowBox[{"Normal", "/@", "boundaries"}], ",", 
+         RowBox[{"{", "3", "}"}]}], "]"}]}], ";", 
+      RowBox[{"If", "[", 
+       RowBox[{
+        RowBox[{
+         RowBox[{"!", 
+          RowBox[{"AllTrue", "[", 
+           RowBox[{"d", ",", 
+            RowBox[{
+             RowBox[{
+              RowBox[{"Min", "[", 
+               RowBox[{"Dimensions", "[", "#1", "]"}], "]"}], ">", "0"}], 
+             "&"}]}], "]"}]}], "||", 
+         RowBox[{
+          RowBox[{"Last", "/@", 
+           RowBox[{"Dimensions", "/@", 
+            RowBox[{"Most", "[", "d", "]"}]}]}], "=!=", 
+          RowBox[{"Length", "/@", 
+           RowBox[{"Rest", "[", "d", "]"}]}]}]}], ",", 
+        RowBox[{"Return", "[", "$Failed", "]"}]}], "]"}], ";", 
+      RowBox[{"products", "=", 
+       RowBox[{"MapThread", "[", 
+        RowBox[{"Dot", ",", 
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{"Most", "[", "d", "]"}], ",", 
+           RowBox[{"Rest", "[", "d", "]"}]}], "}"}]}], "]"}]}], ";", 
+      RowBox[{"If", "[", 
+       RowBox[{
+        RowBox[{"!", 
+         RowBox[{"AllTrue", "[", 
+          RowBox[{
+           RowBox[{"Flatten", "[", "products", "]"}], ",", 
+           RowBox[{
+            RowBox[{
+             RowBox[{"RootReduce", "[", "#1", "]"}], "===", "0"}], "&"}]}], 
+          "]"}]}], ",", 
+        RowBox[{"Return", "[", "$Failed", "]"}]}], "]"}], ";", 
+      RowBox[{"dims", "=", 
+       RowBox[{"Prepend", "[", 
+        RowBox[{
+         RowBox[{"Last", "/@", 
+          RowBox[{"Dimensions", "/@", "d"}]}], ",", 
+         RowBox[{"Length", "[", 
+          RowBox[{"First", "[", "d", "]"}], "]"}]}], "]"}]}], ";", 
+      RowBox[{"pivots", "=", 
+       RowBox[{"Join", "[", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{"{", "}"}], "}"}], ",", 
+         RowBox[{"columnPivots", "/@", "d"}], ",", 
+         RowBox[{"{", 
+          RowBox[{"{", "}"}], "}"}]}], "]"}]}], ";", 
+      RowBox[{"If", "[", 
+       RowBox[{
+        RowBox[{
+         RowBox[{
+          RowBox[{"Most", "[", 
+           RowBox[{"Length", "/@", "pivots"}], "]"}], "+", 
+          RowBox[{"Rest", "[", 
+           RowBox[{"Length", "/@", "pivots"}], "]"}]}], "=!=", "dims"}], ",", 
+        
+        RowBox[{"Return", "[", "$Failed", "]"}]}], "]"}], ";", 
+      RowBox[{"incoming", "=", 
+       RowBox[{"Append", "[", 
+        RowBox[{
+         RowBox[{"Transpose", "/@", "d"}], ",", 
+         RowBox[{"{", "}"}]}], "]"}]}], ";", 
+      RowBox[{"basisRows", "=", 
+       RowBox[{"Table", "[", 
+        RowBox[{
+         RowBox[{"Join", "[", 
+          RowBox[{
+           RowBox[{"incoming", "\[LeftDoubleBracket]", 
+            RowBox[{"k", ",", 
+             RowBox[{"pivots", "\[LeftDoubleBracket]", 
+              RowBox[{"k", "+", "1"}], "\[RightDoubleBracket]"}]}], 
+            "\[RightDoubleBracket]"}], ",", 
+           RowBox[{
+            RowBox[{"IdentityMatrix", "[", 
+             RowBox[{
+             "dims", "\[LeftDoubleBracket]", "k", "\[RightDoubleBracket]"}], 
+             "]"}], "\[LeftDoubleBracket]", 
+            RowBox[{
+            "pivots", "\[LeftDoubleBracket]", "k", "\[RightDoubleBracket]"}], 
+            "\[RightDoubleBracket]"}]}], "]"}], ",", 
+         RowBox[{"{", 
+          RowBox[{"k", ",", 
+           RowBox[{"Length", "[", "dims", "]"}]}], "}"}]}], "]"}]}], ";", 
+      RowBox[{"RootReduce", "[", 
+       RowBox[{
+        UnderoverscriptBox["\[Product]", "k", 
+         RowBox[{"Length", "[", "dims", "]"}]], 
+        SuperscriptBox[
+         RowBox[{"Det", "[", 
+          RowBox[{
+          "basisRows", "\[LeftDoubleBracket]", "k", "\[RightDoubleBracket]"}],
+           "]"}], 
+         SuperscriptBox[
+          RowBox[{"(", 
+           RowBox[{"-", "1"}], ")"}], "k"]]}], "]"}]}]}], "]"}]}], 
+  ";"}], "\[IndentingNewLine]"}], "Input",
+ CellLabel->"In[14]:=",ExpressionUUID->"bf9599f6-2948-4fec-941c-b6bf2b14a924"],
+
+Cell["\<\
+For a check with a non-diagonal boundary, map two coordinates to the row (2, \
+3) and take the incoming column (\[Minus]15, 10). Over the rationals the \
+column spans the kernel. The pivot for the row is its first coordinate, so in \
+degree one we append (1, 0) to (\[Minus]15, 10). The determinants in the \
+three degrees are 2, \[Minus]10 and 1, giving torsion \[Minus]5 with these \
+basis choices. The next calculation also evaluates the circle at z = \
+\[Minus]1 and detects a nonacyclic chain.\
+\>", "Text",ExpressionUUID->"f32d63fb-3dd3-4381-9d0e-b9a33940ca19"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{"{", 
+  RowBox[{
+   RowBox[{"basedTorsion", "[", 
+    RowBox[{"{", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{"{", 
+        RowBox[{"2", ",", "3"}], "}"}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{"-", "15"}], "}"}], ",", 
+        RowBox[{"{", "10", "}"}]}], "}"}]}], "}"}], "]"}], ",", 
+   RowBox[{"basedTorsion", "[", 
+    RowBox[{"{", 
+     RowBox[{"circleBoundary", "/.", "\[VeryThinSpace]", 
+      RowBox[{"z", "\[Rule]", 
+       RowBox[{"-", "1"}]}]}], "}"}], "]"}], ",", 
+   RowBox[{"basedTorsion", "[", 
+    RowBox[{"{", 
+     RowBox[{"{", 
+      RowBox[{"{", "0", "}"}], "}"}], "}"}], "]"}]}], "}"}]], "Input",
+ CellLabel->"In[15]:=",ExpressionUUID->"f9c6f3c4-d88c-463b-9852-91d97a4cded0"],
+
+Cell[BoxData[
+ RowBox[{"{", 
+  RowBox[{
+   RowBox[{"-", "5"}], ",", 
+   RowBox[{"-", 
+    FractionBox["1", "2"]}], ",", "$Failed"}], "}"}]], "Output",
+ CellLabel->"Out[15]=",ExpressionUUID->"9b3f3fa2-5afb-43cf-a5a0-892c14beb488"]
+}, Open  ]],
+
+Cell["\<\
+A lens space L(p, q) has a CW structure with one cell in each degree from \
+zero to three. Assume p > 1 and q is coprime to p. Choose an oriented lift of \
+each cell in the universal cover, and write t for a generator of its cyclic \
+deck group. In the graph below, an occurrence tagged {\[CurlyEpsilon], j} \
+meets t\:02b2 times the chosen lift of the lower cell, with sign \
+\[CurlyEpsilon]. The graph is cellular. The tags encode the lifted attaching \
+maps and have a different meaning from the face indices of a simplex.\
+\>", "Text",ExpressionUUID->"13a707cc-6df6-437e-a4bb-d05ab6853126"],
+
+Cell["\<\
+Set r equal to the inverse of q modulo p. The lifted 1-cell runs from a \
+vertex to its t-translate. The attaching circle of the 2-cell goes around all \
+p lifted edges, and the lifted 3-cell has two incident 2-cells differing by t\
+\:02b3. Thus the group-ring boundaries in degrees one, two, three are t \
+\[Minus] 1, 1 + t + \[CenterEllipsis] + t\:1d56\:207b\.b9, and t\:02b3 \
+\[Minus] 1. Evaluating each incidence tag at z sends it to \[CurlyEpsilon] z\
+\:02b2. Exactly the same operation of summing over arrows now builds the \
+twisted boundary matrices.\
+\>", "Text",ExpressionUUID->"9b4625d8-b75c-4324-9b38-62b172851ed1"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{
+   RowBox[{"lensIncidence", "[", 
+    RowBox[{"p_", ",", "q_"}], "]"}], ":=", 
+   RowBox[{"With", "[", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"r", "=", 
+       RowBox[{"PowerMod", "[", 
+        RowBox[{"q", ",", 
+         RowBox[{"-", "1"}], ",", "p"}], "]"}]}], "}"}], ",", 
+     RowBox[{"EdgeTaggedGraph", "[", 
+      RowBox[{
+       RowBox[{"Range", "[", 
+        RowBox[{"0", ",", "3"}], "]"}], ",", 
+       RowBox[{"Join", "[", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{
+           TemplateBox[{"1", "0", 
+             RowBox[{"{", 
+               RowBox[{"1", ",", "1"}], "}"}]},
+            "DirectedEdge"], ",", 
+           TemplateBox[{"1", "0", 
+             RowBox[{"{", 
+               RowBox[{
+                 RowBox[{"-", "1"}], ",", "0"}], "}"}]},
+            "DirectedEdge"]}], "}"}], ",", 
+         RowBox[{"Table", "[", 
+          RowBox[{
+           TemplateBox[{"2", "1", 
+             RowBox[{"{", 
+               RowBox[{"1", ",", "j"}], "}"}]},
+            "DirectedEdge"], ",", 
+           RowBox[{"{", 
+            RowBox[{"j", ",", "0", ",", 
+             RowBox[{"p", "-", "1"}]}], "}"}]}], "]"}], ",", 
+         RowBox[{"{", 
+          RowBox[{
+           TemplateBox[{"3", "2", 
+             RowBox[{"{", 
+               RowBox[{"1", ",", "r"}], "}"}]},
+            "DirectedEdge"], ",", 
+           TemplateBox[{"3", "2", 
+             RowBox[{"{", 
+               RowBox[{
+                 RowBox[{"-", "1"}], ",", "0"}], "}"}]},
+            "DirectedEdge"]}], "}"}]}], "]"}], ",", 
+       RowBox[{"VertexLabels", "\[Rule]", "\"\<Name\>\""}], ",", 
+       RowBox[{"EdgeLabels", "\[Rule]", "\"\<EdgeTag\>\""}]}], "]"}]}], 
+    "]"}]}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"lensBoundaries", "[", 
+    RowBox[{"g_", ",", "z_"}], "]"}], ":=", 
+   RowBox[{"Table", "[", 
+    RowBox[{
+     RowBox[{"boundaryFromGraph", "[", 
+      RowBox[{"g", ",", 
+       RowBox[{"{", 
+        RowBox[{"k", "-", "1"}], "}"}], ",", 
+       RowBox[{"{", "k", "}"}], ",", 
+       RowBox[{
+        RowBox[{
+         RowBox[{"First", "[", "#1", "]"}], " ", 
+         SuperscriptBox["z", 
+          RowBox[{"Last", "[", "#1", "]"}]]}], "&"}]}], "]"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"k", ",", "1", ",", "3"}], "}"}]}], "]"}]}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"lensPair", "=", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"lensIncidence", "[", 
+      RowBox[{"7", ",", "1"}], "]"}], ",", 
+     RowBox[{"lensIncidence", "[", 
+      RowBox[{"7", ",", "2"}], "]"}]}], "}"}]}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"symbolic", "=", 
+   RowBox[{"Flatten", "[", 
+    RowBox[{"lensBoundaries", "[", 
+     RowBox[{
+      RowBox[{"Last", "[", "lensPair", "]"}], ",", "t"}], "]"}], "]"}]}], 
+  ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"arrows", "=", 
+   RowBox[{"Table", "[", 
+    RowBox[{
+     RowBox[{"k", "\[DirectedEdge]", 
+      RowBox[{"k", "-", "1"}]}], ",", 
+     RowBox[{"{", 
+      RowBox[{"k", ",", "1", ",", "3"}], "}"}]}], "]"}]}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{"Graph", "[", 
+  RowBox[{
+   RowBox[{"Range", "[", 
+    RowBox[{"0", ",", "3"}], "]"}], ",", "arrows", ",", 
+   RowBox[{"VertexCoordinates", "\[Rule]", 
+    RowBox[{"{", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{"0", ",", "0"}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{"1", ",", "0.32`"}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{"3.8`", ",", "0"}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{"5", ",", "0.32`"}], "}"}]}], "}"}]}], ",", 
+   RowBox[{"VertexLabels", "\[Rule]", "\"\<Name\>\""}], ",", 
+   RowBox[{"EdgeLabels", "\[Rule]", 
+    RowBox[{"Thread", "[", 
+     RowBox[{"arrows", "\[Rule]", "symbolic"}], "]"}]}], ",", 
+   RowBox[{"EdgeLabelStyle", "\[Rule]", 
+    RowBox[{"Directive", "[", 
+     RowBox[{"Background", "\[Rule]", "White"}], "]"}]}], ",", 
+   RowBox[{"ImageSize", "\[Rule]", 
+    RowBox[{"{", 
+     RowBox[{"570", ",", "125"}], "}"}]}]}], "]"}]}], "Input",
+ CellLabel->"In[16]:=",ExpressionUUID->"22d72f06-aa2b-4728-83f3-1bfd1e603ba8"],
+
+Cell[BoxData[
+ GraphicsBox[
+  NamespaceBox["NetworkGraphics",
+   DynamicModuleBox[{Typeset`graph = HoldComplete[
+     Graph[{0, 1, 2, 3}, {{{2, 1}, {3, 2}, {4, 3}}, Null}, {
+      EdgeLabels -> {
+        DirectedEdge[1, 0] -> -1 + $CellContext`t, DirectedEdge[2, 1] -> 
+         1 + $CellContext`t + $CellContext`t^2 + $CellContext`t^3 + \
+$CellContext`t^4 + $CellContext`t^5 + $CellContext`t^6, 
+         DirectedEdge[3, 2] -> -1 + $CellContext`t^4}, EdgeLabelStyle -> {
+         Directive[Background -> GrayLevel[1]]}, ImageSize -> {570, 125}, 
+       VertexCoordinates -> {{0, 0}, {1, 0.32}, {3.8, 0}, {5, 0.32}}, 
+       VertexLabels -> {"Name"}}]]}, 
+    TagBox[GraphicsGroupBox[{
+       {Hue[0.6, 0.7, 0.7], Opacity[0.7], CapForm["Round"], Arrowheads[
+        Medium], {ArrowBox[{{1., 0.32}, {0., 0.}}, 0.043048128342245986`], 
+         InsetBox[
+          StyleBox[
+           RowBox[{"t", "-", "1"}],
+           StripOnInput->False,
+           Background->GrayLevel[1]], {0.5, 0.16}, ImageScaled[{0.5, 0.5}],
+          BaseStyle->"Graphics"]}, {
+         ArrowBox[{{3.8, 0.}, {1., 0.32}}, 0.043048128342245986`], InsetBox[
+          StyleBox[
+           RowBox[{
+            SuperscriptBox["t", "6"], "+", 
+            SuperscriptBox["t", "5"], "+", 
+            SuperscriptBox["t", "4"], "+", 
+            SuperscriptBox["t", "3"], "+", 
+            SuperscriptBox["t", "2"], "+", "t", "+", "1"}],
+           StripOnInput->False,
+           Background->GrayLevel[1]], {2.4, 0.16}, ImageScaled[{0.5, 0.5}],
+          BaseStyle->"Graphics"]}, {
+         ArrowBox[{{5., 0.32}, {3.8, 0.}}, 0.043048128342245986`], InsetBox[
+          StyleBox[
+           RowBox[{
+            SuperscriptBox["t", "4"], "-", "1"}],
+           StripOnInput->False,
+           Background->GrayLevel[1]], {4.4, 0.16}, ImageScaled[{0.5, 0.5}],
+          BaseStyle->"Graphics"]}}, 
+       {Hue[0.6, 0.5, 1.], EdgeForm[{GrayLevel[0], Opacity[
+        0.7]}], {DiskBox[{0., 0.}, 0.043048128342245986], 
+         InsetBox["0", 
+          Offset[{2, 2}, {0.043048128342245986, 0.043048128342245986}], 
+          ImageScaled[{0, 0}],
+          BaseStyle->"Graphics"]}, {DiskBox[{1., 0.32}, 0.043048128342245986],
+          InsetBox["1", 
+          Offset[{2, 2}, {1.043048128342246, 0.363048128342246}], 
+          ImageScaled[{0, 0}],
+          BaseStyle->"Graphics"]}, {DiskBox[{3.8, 0.}, 0.043048128342245986], 
+         InsetBox["2", 
+          Offset[{2, 2}, {3.8430481283422457, 0.043048128342245986}], 
+          ImageScaled[{0, 0}],
+          BaseStyle->"Graphics"]}, {DiskBox[{5., 0.32}, 0.043048128342245986],
+          InsetBox["3", 
+          Offset[{2, 2}, {5.043048128342246, 0.363048128342246}], 
+          ImageScaled[{0, 0}],
+          BaseStyle->"Graphics"]}}}],
+     MouseAppearanceTag["NetworkGraphics"]],
+    AllowKernelInitialization->False]],
+  DefaultBaseStyle->"NetworkGraphics",
+  FormatType->TraditionalForm,
+  FrameTicks->None,
+  ImageSize->{570, 125}]], "Output",
+ CellLabel->"Out[16]=",ExpressionUUID->"bc68806e-257f-4241-8145-c75358e2e310"]
+}, Open  ]],
+
+Cell["\<\
+The drawing shows L(7, 2), with parallel occurrences combined by adding their \
+weights. At z = 1 the two lens spaces have the same ordinary boundary \
+matrices, with middle entry 7. Their first integral homology group is \
+therefore cyclic of order seven. The invariant factors reported by the \
+homology calculation cannot detect q.\
+\>", "Text",ExpressionUUID->"1865ba41-c3df-40b7-8882-34c95e320efa"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"(", 
+   RowBox[{
+    RowBox[{"{", 
+     RowBox[{
+      RowBox[{"lensBoundaries", "[", 
+       RowBox[{"#1", ",", "1"}], "]"}], ",", 
+      RowBox[{"HomologyGroups", "[", 
+       RowBox[{"ChainComplex", "[", 
+        RowBox[{"lensBoundaries", "[", 
+         RowBox[{"#1", ",", "1"}], "]"}], "]"}], "]"}]}], "}"}], "&"}], ")"}],
+   "/@", "lensPair"}]], "Input",
+ CellLabel->"In[17]:=",ExpressionUUID->"9ca36ddf-c3b3-481d-ad5c-c8584054697b"],
+
+Cell[BoxData[
+ RowBox[{"{", 
+  RowBox[{
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{
+       RowBox[{"{", 
+        RowBox[{"{", "0", "}"}], "}"}], ",", 
+       RowBox[{"{", 
+        RowBox[{"{", "7", "}"}], "}"}], ",", 
+       RowBox[{"{", 
+        RowBox[{"{", "0", "}"}], "}"}]}], "}"}], ",", 
+     RowBox[{"\[LeftAssociation]", 
+      RowBox[{
+       RowBox[{"0", "\[Rule]", 
+        RowBox[{"{", 
+         RowBox[{"1", ",", 
+          RowBox[{"{", "}"}]}], "}"}]}], ",", 
+       RowBox[{"1", "\[Rule]", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", 
+          RowBox[{"{", "7", "}"}]}], "}"}]}], ",", 
+       RowBox[{"2", "\[Rule]", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", 
+          RowBox[{"{", "}"}]}], "}"}]}], ",", 
+       RowBox[{"3", "\[Rule]", 
+        RowBox[{"{", 
+         RowBox[{"1", ",", 
+          RowBox[{"{", "}"}]}], "}"}]}]}], "\[RightAssociation]"}]}], "}"}], ",", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{
+       RowBox[{"{", 
+        RowBox[{"{", "0", "}"}], "}"}], ",", 
+       RowBox[{"{", 
+        RowBox[{"{", "7", "}"}], "}"}], ",", 
+       RowBox[{"{", 
+        RowBox[{"{", "0", "}"}], "}"}]}], "}"}], ",", 
+     RowBox[{"\[LeftAssociation]", 
+      RowBox[{
+       RowBox[{"0", "\[Rule]", 
+        RowBox[{"{", 
+         RowBox[{"1", ",", 
+          RowBox[{"{", "}"}]}], "}"}]}], ",", 
+       RowBox[{"1", "\[Rule]", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", 
+          RowBox[{"{", "7", "}"}]}], "}"}]}], ",", 
+       RowBox[{"2", "\[Rule]", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", 
+          RowBox[{"{", "}"}]}], "}"}]}], ",", 
+       RowBox[{"3", "\[Rule]", 
+        RowBox[{"{", 
+         RowBox[{"1", ",", 
+          RowBox[{"{", "}"}]}], "}"}]}]}], "\[RightAssociation]"}]}], "}"}]}],
+   "}"}]], "Output",
+ CellLabel->"Out[17]=",ExpressionUUID->"c5dd0b2b-78a0-4f43-83ae-db4191c30c97"]
+}, Open  ]],
+
+Cell["\<\
+For a nontrivial seventh root of unity z the middle differential vanishes, \
+and the first and third differentials become invertible. This proves \
+acyclicity. Here the boundary from the odd degrees to the even degrees is \
+already an isomorphism, with diagonal blocks \[PartialD]\:2081 and \
+\[PartialD]\:2083. Taking its inverse determinant gives torsion. In this \
+example the result is 1/((z \[Minus] 1)(z\:02b3 \[Minus] 1)), up to \
+multiplication by \[PlusMinus]z\:02b2 from changing the cell lifts and \
+orientations.\
+\>", "Text",ExpressionUUID->"295850d2-1d9a-439a-aa0d-7217c8407df8"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{"zeta", "=", 
+   RowBox[{"Exp", "[", 
+    FractionBox[
+     RowBox[{"2", " ", "\[Pi]", " ", "\[ImaginaryI]"}], "7"], "]"}]}], 
+  ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"torsionMagnitudes", "[", "g_", "]"}], ":=", 
+   RowBox[{"Table", "[", 
+    RowBox[{
+     RowBox[{"RootReduce", "[", 
+      RowBox[{"Abs", "[", 
+       RowBox[{"basedTorsion", "[", 
+        RowBox[{"lensBoundaries", "[", 
+         RowBox[{"g", ",", 
+          SuperscriptBox["zeta", "k"]}], "]"}], "]"}], "]"}], "]"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"k", ",", "1", ",", "3"}], "}"}]}], "]"}]}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"magnitudes", "=", 
+   RowBox[{"torsionMagnitudes", "/@", "lensPair"}]}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{"{", 
+  RowBox[{
+   RowBox[{"N", "[", 
+    RowBox[{"magnitudes", ",", "8"}], "]"}], ",", 
+   RowBox[{
+    RowBox[{"Intersection", "@@", "magnitudes"}], "===", 
+    RowBox[{"{", "}"}]}]}], "}"}]}], "Input",
+ CellLabel->"In[18]:=",ExpressionUUID->"9e33062a-361a-4921-b769-0e0dbf4c10af"],
+
+Cell[BoxData[
+ RowBox[{"{", 
+  RowBox[{
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{
+      "1.3279852776056817465`8.", ",", "0.4089909514938963042`8.", ",", 
+       "0.2630237709004218383`8."}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{
+      "0.5910090485061033627`8.", ",", "0.7369762290995783838`8.", ",", 
+       "0.3279852776056817465`8."}], "}"}]}], "}"}], ",", "True"}], 
+  "}"}]], "Output",
+ CellLabel->"Out[18]=",ExpressionUUID->"f80f9d3d-fbf2-4021-96b9-37c21090825f"]
+}, Open  ]],
+
+Cell["\<\
+The two rows correspond to L(7, 1) and L(7, 2). Taking absolute values \
+removes the ambiguity from the choice of lift. The characters with exponents \
+4, 5 and 6 give the conjugates of those already listed. Comparing all the \
+characters also allows any change of the deck generator. The disjointness \
+check uses exact algebraic numbers. The displayed decimals show the size of \
+the separation.\
+\>", "Text",ExpressionUUID->"d84f05a3-61de-4fb8-90a0-407ca33d57b0"],
+
+Cell["\<\
+The same conclusion follows from a short inequality. Among |1 \[Minus] \
+\[Zeta]\:1d4f| for k nonzero modulo seven the minimum occurs only for k = \
+\[PlusMinus]1. The largest torsion magnitude for q = 1 is the inverse square \
+of this minimum. For q = 2 the inverse modulo seven is 4, and k and 4k cannot \
+both be \[PlusMinus]1. Every torsion magnitude is therefore strictly smaller. \
+A faithful incidence graph supports this computation once the local system is \
+specified. The paclet\[CloseCurlyQuote]s AnalyticTorsion computes an \
+untwisted Hodge spectral product. The example above computes Reidemeister \
+torsion directly from the lifted cellular incidences.\
+\>", "Text",ExpressionUUID->"9db06e6b-b0ad-43cb-be06-353825c41ee4"],
+
+Cell["Which cells should a hypergraph fill?", "Section",ExpressionUUID->"5e4f1efa-92d6-4ce7-814b-b0f1c6a771d9"],
+
+Cell["\<\
+The bipartite incidence graph of a set-valued hypergraph records the \
+membership of vertices in hyperedges as long as its two vertex classes are \
+distinguished. To obtain topological homology one must decide which chains \
+these memberships define. A simple choice is to fill every hyperedge by a \
+simplex and include all its faces. Three pair hyperedges around a triangle \
+then give a circle, while a single triple gives a disk. Both have the same \
+graph of pairwise vertex adjacencies.\
+\>", "Text",ExpressionUUID->"62932b6d-dc9b-4c65-861c-7a3b6718c1a7"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{"pairEdges", "=", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"1", ",", "2"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"2", ",", "3"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"1", ",", "3"}], "}"}]}], "}"}]}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{"{", 
+  RowBox[{
+   RowBox[{"HomologyGroups", "[", 
+    RowBox[{"HypergraphComplex", "[", "pairEdges", "]"}], "]"}], ",", 
+   RowBox[{"HomologyGroups", "[", 
+    RowBox[{"HypergraphComplex", "[", 
+     RowBox[{"{", 
+      RowBox[{"{", 
+       RowBox[{"1", ",", "2", ",", "3"}], "}"}], "}"}], "]"}], "]"}]}], 
+  "}"}]}], "Input",
+ CellLabel->"In[19]:=",ExpressionUUID->"2af935f6-31da-4702-b310-e469adbdabf5"],
+
+Cell[BoxData[
+ RowBox[{"{", 
+  RowBox[{
+   RowBox[{"\[LeftAssociation]", 
+    RowBox[{
+     RowBox[{"0", "\[Rule]", 
+      RowBox[{"{", 
+       RowBox[{"1", ",", 
+        RowBox[{"{", "}"}]}], "}"}]}], ",", 
+     RowBox[{"1", "\[Rule]", 
+      RowBox[{"{", 
+       RowBox[{"1", ",", 
+        RowBox[{"{", "}"}]}], "}"}]}]}], "\[RightAssociation]"}], ",", 
+   RowBox[{"\[LeftAssociation]", 
+    RowBox[{
+     RowBox[{"0", "\[Rule]", 
+      RowBox[{"{", 
+       RowBox[{"1", ",", 
+        RowBox[{"{", "}"}]}], "}"}]}], ",", 
+     RowBox[{"1", "\[Rule]", 
+      RowBox[{"{", 
+       RowBox[{"0", ",", 
+        RowBox[{"{", "}"}]}], "}"}]}], ",", 
+     RowBox[{"2", "\[Rule]", 
+      RowBox[{"{", 
+       RowBox[{"0", ",", 
+        RowBox[{"{", "}"}]}], "}"}]}]}], "\[RightAssociation]"}]}], 
+  "}"}]], "Output",
+ CellLabel->"Out[19]=",ExpressionUUID->"bb541ebd-f823-42dd-aa6b-32edb3638235"]
+}, Open  ]],
+
+Cell["\<\
+Embedded homology instead uses the actual hyperedges. Inside the chains of \
+the downward closure, let D\:2099 be the span of the recorded hyperedges of \
+size n + 1. The elements x of D\:2099 whose boundaries lie in D\:2099\:208b\
+\:2081 form a chain complex because \[PartialD]\.b2 = 0. For a triple and its \
+three singleton hyperedges, with all pairs missing, D\:2081 is zero. The \
+triple has a nonzero boundary in the closure and contributes no embedded \
+2-chain. Hence embedded H\:2080 is \:2124\.b3, whereas filling the triple \
+gives H\:2080 = \:2124.\
+\>", "Text",ExpressionUUID->"5cbe3db1-ce4a-4a2d-a9cc-eb6a08dac645"],
+
+Cell["\<\
+For hyperedges with repeated face occurrences, recording a face index for \
+each occurrence gives the ordered \[CapitalDelta]-complex construction \
+whenever the face identities hold. Signed incidences alone give a chain \
+complex as soon as consecutive boundaries compose to zero. A topological \
+torsion for a proposed hypergraph model would require a compatible \
+construction of its local systems and based twisted chains. The choice of \
+such a model remains a separate question.\
+\>", "Text",ExpressionUUID->"aae9e79d-a699-44d7-92b0-f05dcfc27d75"],
+
+Cell["References", "Section",ExpressionUUID->"5c39fcc8-9782-48d1-8c02-6959274523ee"],
+
+Cell[TextData[ButtonBox["Allen Hatcher, Algebraic Topology, \[Section]2.1 and \
+the appendix on simplicial CW structures, pp. 533\[Dash]535.",
+ BaseStyle->"Hyperlink",
+ ButtonData->{
+   URL["https://pi.math.cornell.edu/~hatcher/AT/ATsimplicial.pdf"], 
+   None}]], "Text",ExpressionUUID->"e8ad20f9-36fb-4f72-ad0b-490d0542ae02"],
+
+Cell[TextData[ButtonBox["The Stacks Project, Simplicial Methods, Lemma \
+14.18.2, on the unique expression in terms of a nondegenerate simplex.",
+ BaseStyle->"Hyperlink",
+ ButtonData->{
+   URL["https://stacks.math.columbia.edu/tag/017R"], None}]], "Text",Expressio\
+nUUID->"2d8378be-1887-4f3d-a93b-dd57405d8e30"],
+
+Cell[TextData[ButtonBox["John Milnor, Two complexes which are homeomorphic \
+but combinatorially distinct, \[Section]3, pp. 583\[Dash]584. The boundaries, \
+convention for torsion and lens-space example agree with this source.",
+ BaseStyle->"Hyperlink",
+ ButtonData->{
+   URL["https://people.math.harvard.edu/~ctm/home/text/others/milnor/two_\
+complexes/two_complexes.pdf#page=10"], None}]], "Text",ExpressionUUID->\
+"1cff3875-0be9-46c3-a265-5c94e49d0c0d"],
+
+Cell[TextData[ButtonBox["S. Bressan, J. Li, S. Ren and J. Wu, The embedded \
+homology of hypergraphs and applications, Proposition 2.1 and \[Section]3.",
+ BaseStyle->"Hyperlink",
+ ButtonData->{
+   URL["https://arxiv.org/abs/1610.00890"], None}]], "Text",ExpressionUUID->\
+"f7823c5d-a068-4788-8501-5596f08ceec3"]
+},
+WindowSize->{1040, 820},
+WindowTitle->"What does the face graph remember?",
+FrontEndVersion->"15.0 for Mac OS X ARM (64-bit) (July 2, 2026)",
+StyleDefinitions->"Default.nb",
+CharacterEncoding -> "UTF-8",
+ExpressionUUID->"4cc54b5b-f70e-4d30-b62b-fa820c855845"
+]
+(* End of Notebook Content *)
+
+(* Internal cache information *)
+(*CellTagsOutline
+CellTagsIndex->{}
+*)
+(*CellTagsIndex
+CellTagsIndex->{}
+*)
+(*NotebookFileOutline
+Notebook[{
+Cell[602, 21, 106, 0, 70, "Title",ExpressionUUID->"431c9fa3-669b-4574-a21f-ba704e292175"],
+Cell[711, 23, 94, 0, 70, "Subtitle",ExpressionUUID->"117627ee-8fea-4f7e-99fa-80a4c30b24e0"],
+Cell[808, 25, 493, 7, 70, "Text",ExpressionUUID->"1883acd3-ba67-48c9-836b-45fe4f6bafc5"],
+Cell[1304, 34, 279, 4, 70, "Text",ExpressionUUID->"0bf457b8-eb19-4f97-b3c3-bd26556cd7a2"],
+Cell[1586, 40, 1002, 26, 70, "Input",ExpressionUUID->"93f2cb9a-f0ad-40ba-b6f4-083365663fda"],
+Cell[2591, 68, 109, 0, 70, "Section",ExpressionUUID->"329e1c50-05ee-4b91-a8d5-4776b9e2f87d"],
+Cell[2703, 70, 646, 9, 70, "Text",ExpressionUUID->"5438fad0-071b-4213-bfa5-c431fac67199"],
+Cell[CellGroupData[{
+Cell[3374, 83, 1280, 34, 70, "Input",ExpressionUUID->"cdd149a2-80cf-4d7c-b72f-2fd2e06d1647"],
+Cell[4657, 119, 3076, 58, 70, "Output",ExpressionUUID->"037ee76f-7779-470a-a040-fbc44291dcfc"]
+}, Open  ]],
+Cell[7748, 180, 436, 6, 70, "Text",ExpressionUUID->"506929a6-07d9-498e-8b83-0620650a2ebc"],
+Cell[CellGroupData[{
+Cell[8209, 190, 967, 27, 70, "Input",ExpressionUUID->"5f678780-853b-4787-a980-2f13be38a0d0"],
+Cell[9179, 219, 3078, 65, 70, "Output",ExpressionUUID->"597cddc7-13fa-479b-a438-bd324c2c23b1"]
+}, Open  ]],
+Cell[12272, 287, 624, 9, 70, "Text",ExpressionUUID->"00d374f2-5a93-49ba-866a-02e34efcc13f"],
+Cell[CellGroupData[{
+Cell[12921, 300, 811, 17, 70, "Input",ExpressionUUID->"a833784a-9878-40cc-99b4-bf8300b36472"],
+Cell[13735, 319, 626, 18, 70, "Output",ExpressionUUID->"1babcd7f-0ebd-4f28-8569-99cc73f1e66c"]
+}, Open  ]],
+Cell[14376, 340, 249, 4, 70, "Text",ExpressionUUID->"191f4423-5b15-4dd6-a39b-cbf9fc9bd088"],
+Cell[14628, 346, 118, 0, 70, "Section",ExpressionUUID->"3ecca37b-6e64-47ab-af8d-d6f0cb2bb5e9"],
+Cell[14749, 348, 542, 7, 70, "Text",ExpressionUUID->"138ef62a-4ef9-4655-ae67-21555de3394a"],
+Cell[15294, 357, 523, 7, 70, "Text",ExpressionUUID->"e43a9dfa-d84f-42d8-b46c-3d1e25ee4929"],
+Cell[15820, 366, 944, 25, 70, "Input",ExpressionUUID->"bee6783c-8a22-4ac9-b4cd-d8dec99718fb"],
+Cell[16767, 393, 570, 8, 70, "Text",ExpressionUUID->"9a29ae62-e0f0-4155-aecc-73b015d70d4e"],
+Cell[CellGroupData[{
+Cell[17362, 405, 2997, 84, 70, "Input",ExpressionUUID->"7ee93400-2314-44ef-8f8a-2643cca67508"],
+Cell[20362, 491, 11262, 250, 70, "Output",ExpressionUUID->"3284af29-d792-4c05-9938-2382c2f77f0c"]
+}, Open  ]],
+Cell[31639, 744, 329, 5, 70, "Text",ExpressionUUID->"91052047-fc00-4bd4-ac56-c4cfe7e16a06"],
+Cell[CellGroupData[{
+Cell[31993, 753, 1585, 47, 70, "Input",ExpressionUUID->"5e6aab4a-da40-4bc2-a021-0cbd97f67310"],
+Cell[33581, 802, 1257, 36, 70, "Output",ExpressionUUID->"1bfd997e-4d0c-4ec5-8f7e-7310f93caaf4"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[34875, 843, 317, 8, 70, "Input",ExpressionUUID->"8808ff76-ed55-43e1-97f0-f2c66862f1e3"],
+Cell[35195, 853, 1013, 32, 70, "Output",ExpressionUUID->"1eb98dd2-0085-48ef-8fd1-0fbf3166b60b"]
+}, Open  ]],
+Cell[36223, 888, 451, 6, 70, "Text",ExpressionUUID->"d50ae429-592a-4b02-9e7b-7dde02f0c608"],
+Cell[36677, 896, 109, 0, 70, "Section",ExpressionUUID->"ac87184e-abca-4958-bdf0-1bf9f55fe1d2"],
+Cell[36789, 898, 594, 8, 70, "Text",ExpressionUUID->"c97ade35-066a-41d1-a4a2-3a5f416195fd"],
+Cell[37386, 908, 264, 4, 70, "DisplayFormula",ExpressionUUID->"b9b327af-3dc4-48d4-ac50-0bc4244e3769"],
+Cell[37653, 914, 436, 6, 70, "Text",ExpressionUUID->"d2b349cc-1289-4a46-b7a8-c0a847ec128c"],
+Cell[CellGroupData[{
+Cell[38114, 924, 924, 25, 70, "Input",ExpressionUUID->"4bbdb046-50d2-44a4-95d8-b65bdd217a1e"],
+Cell[39041, 951, 215, 6, 70, "Output",ExpressionUUID->"812fe71a-c0ce-4b85-a60a-0406bd4d9897"]
+}, Open  ]],
+Cell[39271, 960, 512, 7, 70, "Text",ExpressionUUID->"60ff7149-07fe-4cf9-80a8-f2275e8f3385"],
+Cell[CellGroupData[{
+Cell[39808, 971, 5580, 150, 70, "Input",ExpressionUUID->"dcff58ed-c688-46b0-9e59-33bef13a16b5"],
+Cell[45391, 1123, 8832, 189, 70, "Output",ExpressionUUID->"5164a80c-8817-4780-b739-191607342dc2"]
+}, Open  ]],
+Cell[54238, 1315, 773, 11, 70, "Text",ExpressionUUID->"28b0ead7-5f4f-4e53-9f7e-06573b280d54"],
+Cell[55014, 1328, 468, 6, 70, "Text",ExpressionUUID->"91b65676-9ff8-4289-93f8-f868ee334ec8"],
+Cell[55485, 1336, 606, 8, 70, "Text",ExpressionUUID->"91f84c8d-03c3-485b-a893-bae5298f5b26"],
+Cell[CellGroupData[{
+Cell[56116, 1348, 706, 18, 70, "Input",ExpressionUUID->"00219e4c-b005-4a2e-8581-ff9f76c420be"],
+Cell[56825, 1368, 172, 3, 70, "Output",ExpressionUUID->"4b5a4ae7-a077-4bfc-b3ec-586a513cc7a8"]
+}, Open  ]],
+Cell[57012, 1374, 417, 6, 70, "Text",ExpressionUUID->"b90cf534-5198-4d15-b8ab-f1bdbdf6e91e"],
+Cell[CellGroupData[{
+Cell[57454, 1384, 1340, 40, 70, "Input",ExpressionUUID->"5a343699-49ae-471c-8a0a-be80d6271cab"],
+Cell[58797, 1426, 111, 1, 70, "Output",ExpressionUUID->"6950db7c-6b2d-40a5-a7c7-d9e4f4588443"]
+}, Open  ]],
+Cell[58923, 1430, 115, 0, 70, "Section",ExpressionUUID->"afdb3534-8529-4b03-b396-b20d6a0f2a4f"],
+Cell[59041, 1432, 607, 8, 70, "Text",ExpressionUUID->"b116b487-0aad-4702-a794-f7a5edaac3a6"],
+Cell[59651, 1442, 668, 9, 70, "Text",ExpressionUUID->"2f71a9d7-f185-4a44-95fc-6f7ffaf654dc"],
+Cell[60322, 1453, 483, 7, 70, "Text",ExpressionUUID->"3b82b5c1-e413-4402-818f-c2455c53e4f4"],
+Cell[CellGroupData[{
+Cell[60830, 1464, 1122, 27, 70, "Input",ExpressionUUID->"71c1a251-96eb-4e3d-9acb-19838f26ce3e"],
+Cell[61955, 1493, 2014, 48, 70, "Output",ExpressionUUID->"67f57bd8-0ebc-46b6-aa7e-6a540a1eec07"]
+}, Open  ]],
+Cell[63984, 1544, 585, 8, 70, "Text",ExpressionUUID->"53cb3922-053a-4ab8-9e88-7cd7ba956698"],
+Cell[64572, 1554, 565, 8, 70, "Text",ExpressionUUID->"6e9c27b1-215e-4987-aef5-b12e6bc50d5d"],
+Cell[65140, 1564, 5790, 157, 70, "Input",ExpressionUUID->"bf9599f6-2948-4fec-941c-b6bf2b14a924"],
+Cell[70933, 1723, 577, 8, 70, "Text",ExpressionUUID->"f32d63fb-3dd3-4381-9d0e-b9a33940ca19"],
+Cell[CellGroupData[{
+Cell[71535, 1735, 775, 23, 70, "Input",ExpressionUUID->"f9c6f3c4-d88c-463b-9852-91d97a4cded0"],
+Cell[72313, 1760, 229, 6, 70, "Output",ExpressionUUID->"9b3f3fa2-5afb-43cf-a5a0-892c14beb488"]
+}, Open  ]],
+Cell[72557, 1769, 604, 8, 70, "Text",ExpressionUUID->"13a707cc-6df6-437e-a4bb-d05ab6853126"],
+Cell[73164, 1779, 638, 9, 70, "Text",ExpressionUUID->"9b4625d8-b75c-4324-9b38-62b172851ed1"],
+Cell[CellGroupData[{
+Cell[73827, 1792, 4106, 118, 70, "Input",ExpressionUUID->"22d72f06-aa2b-4728-83f3-1bfd1e603ba8"],
+Cell[77936, 1912, 3048, 64, 70, "Output",ExpressionUUID->"bc68806e-257f-4241-8145-c75358e2e310"]
+}, Open  ]],
+Cell[80999, 1979, 413, 6, 70, "Text",ExpressionUUID->"1865ba41-c3df-40b7-8882-34c95e320efa"],
+Cell[CellGroupData[{
+Cell[81437, 1989, 473, 13, 70, "Input",ExpressionUUID->"9ca36ddf-c3b3-481d-ad5c-c8584054697b"],
+Cell[81913, 2004, 1899, 60, 70, "Output",ExpressionUUID->"c5dd0b2b-78a0-4f43-83ae-db4191c30c97"]
+}, Open  ]],
+Cell[83827, 2067, 603, 9, 70, "Text",ExpressionUUID->"295850d2-1d9a-439a-aa0d-7217c8407df8"],
+Cell[CellGroupData[{
+Cell[84455, 2080, 1079, 30, 70, "Input",ExpressionUUID->"9e33062a-361a-4921-b769-0e0dbf4c10af"],
+Cell[85537, 2112, 501, 14, 70, "Output",ExpressionUUID->"f80f9d3d-fbf2-4021-96b9-37c21090825f"]
+}, Open  ]],
+Cell[86053, 2129, 476, 7, 70, "Text",ExpressionUUID->"d84f05a3-61de-4fb8-90a0-407ca33d57b0"],
+Cell[86532, 2138, 747, 10, 70, "Text",ExpressionUUID->"9db06e6b-b0ad-43cb-be06-353825c41ee4"],
+Cell[87282, 2150, 111, 0, 70, "Section",ExpressionUUID->"5e4f1efa-92d6-4ce7-814b-b0f1c6a771d9"],
+Cell[87396, 2152, 571, 8, 70, "Text",ExpressionUUID->"62932b6d-dc9b-4c65-861c-7a3b6718c1a7"],
+Cell[CellGroupData[{
+Cell[87992, 2164, 725, 21, 70, "Input",ExpressionUUID->"2af935f6-31da-4702-b310-e469adbdabf5"],
+Cell[88720, 2187, 888, 28, 70, "Output",ExpressionUUID->"bb541ebd-f823-42dd-aa6b-32edb3638235"]
+}, Open  ]],
+Cell[89623, 2218, 640, 9, 70, "Text",ExpressionUUID->"5cbe3db1-ce4a-4a2d-a9cc-eb6a08dac645"],
+Cell[90266, 2229, 563, 8, 70, "Text",ExpressionUUID->"aae9e79d-a699-44d7-92b0-f05dcfc27d75"],
+Cell[90832, 2239, 84, 0, 70, "Section",ExpressionUUID->"5c39fcc8-9782-48d1-8c02-6959274523ee"],
+Cell[90919, 2241, 326, 5, 70, "Text",ExpressionUUID->"e8ad20f9-36fb-4f72-ad0b-490d0542ae02"],
+Cell[91248, 2248, 312, 5, 70, "Text",ExpressionUUID->"2d8378be-1887-4f3d-a93b-dd57405d8e30"],
+Cell[91563, 2255, 456, 7, 70, "Text",ExpressionUUID->"1cff3875-0be9-46c3-a265-5c94e49d0c0d"],
+Cell[92022, 2264, 311, 5, 70, "Text",ExpressionUUID->"f7823c5d-a068-4788-8501-5596f08ceec3"]
+}
+]
+*)
+
+(* End of internal cache information *)
