@@ -10,10 +10,10 @@
 NotebookFileLineBreakTest
 NotebookFileLineBreakTest
 NotebookDataPosition[       154,          7]
-NotebookDataLength[     49933,       1193]
-NotebookOptionsPosition[     42138,       1042]
-NotebookOutlinePosition[     44632,       1110]
-CellTagsIndexPosition[     44230,       1094]
+NotebookDataLength[     50615,       1204]
+NotebookOptionsPosition[     42725,       1052]
+NotebookOutlinePosition[     45221,       1120]
+CellTagsIndexPosition[     44819,       1104]
 WindowTitle->From simplices to graphs
 WindowFrame->Normal*)
 
@@ -22,6 +22,13 @@ Notebook[{
 Cell["From simplices to graphs", "Title",ExpressionUUID->"9a8c8228-b2e9-4ab8-aea2-09a441d20cbc"],
 
 Cell["[[ LLM Generated ]]", "Subtitle",ExpressionUUID->"e475353e-6b1a-46c5-b13a-0cccbd73f5a9"],
+
+Cell["\<\
+We want to compute homology and Reidemeister torsion from a graph of \
+simplices. We begin with an edge whose ends coincide. What tells us whether \
+it survives as a loop or collapses to a point? We then use weighted face \
+arrows to distinguish two lens spaces with the same homology.\
+\>", "Text",ExpressionUUID->"b0377db2-1919-4dfd-a74f-137a16c08e10"],
 
 Cell[CellGroupData[{
 
@@ -72,8 +79,9 @@ Cell["Simplicial complex, \[CapitalDelta]-complex, simplicial set", "Section",Ex
 Cell["Simplicial complex", "Subsection",ExpressionUUID->"990e907e-fd2e-479b-9c33-8ebd230c7f9c"],
 
 Cell["\<\
-A simplex is determined by its vertices. Every nonempty subset is a face. \
-Three edges form a circle. Adding their triangle fills it.\
+The three sides of a triangle form a circle. In an abstract simplicial \
+complex, including the vertex set {1, 2, 3} includes the triangle and all its \
+faces.\
 \>", "Text",ExpressionUUID->"949e85e4-ecce-4c7b-8709-336b039a8204"],
 
 Cell[CellGroupData[{
@@ -143,8 +151,9 @@ Cell[BoxData[
 Cell["\[CapitalDelta]-complex", "Subsection",ExpressionUUID->"0fe6072e-dbd1-447a-a45d-87ae89f7d696"],
 
 Cell["\<\
-Different simplices may have the same vertices. Two faces can even coincide. \
-Identifying both ends of one edge gives a circle.\
+To build this circle with one edge, glue both ends to one vertex v. A \
+\[CapitalDelta]-complex permits repeated faces and distinct simplices with \
+the same vertices.\
 \>", "Text",ExpressionUUID->"274ed65a-0d8c-4a0a-8d23-eb745235f498"],
 
 Cell[CellGroupData[{
@@ -195,9 +204,9 @@ Cell[BoxData[
 Cell["Simplicial set", "Subsection",ExpressionUUID->"46133348-2b68-4a82-a3ec-8baeb923c7c1"],
 
 Cell["\<\
-The degeneracy s\:2080 turns a vertex v into an edge with both ends v. This \
-edge collapses to v. Freely adjoining degeneracies preserves the realization \
-of a \[CapitalDelta]-complex.\
+Now start with the point v. Its degenerate edge s\:2080v also has both ends \
+at v, but it collapses to v. Freely adding degeneracies to the earlier circle \
+preserves its realization.\
 \>", "Text",ExpressionUUID->"836aed23-5648-4865-b58b-5b6a7f77492f"],
 
 Cell[CellGroupData[{
@@ -236,9 +245,9 @@ Cell["Graph model", "Section",ExpressionUUID->"f96be559-c525-4b21-bc6a-01ca64fa8
 Cell["Simplicial complex", "Subsection",ExpressionUUID->"c4c890df-635d-489d-a89d-6d336dfe7e88"],
 
 Cell["\<\
-Draw an arrow to each codimension-one face. The reachable sinks recover a \
-simplex\[CloseCurlyQuote]s vertices. A simplicial map sends each node to its \
-set of vertex images and may collapse an edge.\
+Draw an arrow from each simplex to each codimension-one face. The reachable \
+sinks recover its vertex set. A vertex map is simplicial precisely when each \
+such set maps to a simplex.\
 \>", "Text",ExpressionUUID->"ea5d8179-05f0-45a6-bf9f-6c2c9eb85ce4"],
 
 Cell[CellGroupData[{
@@ -341,8 +350,9 @@ Cell[BoxData[
 Cell["\[CapitalDelta]-complex", "Subsection",ExpressionUUID->"4a64cc29-20c9-4525-a8eb-29874b83cbff"],
 
 Cell["\<\
-Label each arrow by the position deleted, retaining parallel arrows. A cyclic \
-order needs a marked first face. Maps preserve degrees and face indices.\
+Two arrows lead from the loop to v. Label each by the vertex position \
+deleted. A cyclic order requires a marked first face. Maps preserve degrees \
+and labels.\
 \>", "Text",ExpressionUUID->"b73b5d1d-ee79-42cc-ab7c-2dd99bda067b"],
 
 Cell[CellGroupData[{
@@ -415,9 +425,9 @@ Cell[BoxData[
 Cell["Simplicial set", "Subsection",ExpressionUUID->"8e0afb77-dd80-4371-815f-538f57faf5e3"],
 
 Cell["\<\
-Add upward arrows s\:1d62 satisfying the simplicial identities. Maps commute \
-with faces and degeneracies. Specifying all nondegenerate generators and \
-their faces determines the entire tower.\
+For the point, the upward arrow identifies the edge as s\:2080v. Maps commute \
+with faces and degeneracies. The nondegenerate generators and their faces \
+determine the whole tower.\
 \>", "Text",ExpressionUUID->"a1f680a8-caf0-4012-b99a-3952d98209af"],
 
 Cell[CellGroupData[{
@@ -496,11 +506,10 @@ Cell[BoxData[
 Cell["Homology and torsion", "Section",ExpressionUUID->"6ce9cbaf-e296-41d4-8f3c-4502acc09b2f"],
 
 Cell["\<\
-Homology is cycles modulo boundaries. Over \:2124, Smith normal form gives \
-its free rank and cyclic factors. Reidemeister torsion is an alternating \
-product of determinants for a based acyclic complex over a field. \
-Multiplication by 3 gives cokernel \:2124/3 over \:2124 and torsion 1/3 over \
-\:211a.\
+Homology is cycles modulo boundaries. Multiplication by 3 on \:2124 gives H\
+\:2080 = \:2124/3 by Smith normal form. Over \:211a the complex is acyclic. \
+Reidemeister torsion takes an alternating product of basis-change \
+determinants, giving 1/3 in our convention and the standard bases.\
 \>", "Text",ExpressionUUID->"af6c3b59-a64c-4b18-8aba-04f398de04ad"],
 
 Cell[CellGroupData[{
@@ -541,9 +550,9 @@ Cell[BoxData[
 }, Open  ]],
 
 Cell["\<\
-Seven tetrahedra meet along the axis. Gluing each lower face to the upper \
-face q steps around the equator produces L(7,q). The gold faces show one \
-pairing for q = 1 and q = 2.\
+Cut a heptagonal bipyramid into seven tetrahedra along its axis. Gluing each \
+lower face to the upper face q steps around the equator gives L(7,q). The \
+highlighted pairs show q = 1, then q = 2.\
 \>", "Text",ExpressionUUID->"7156f322-deea-4005-a761-53159cec8573"],
 
 Cell[CellGroupData[{
@@ -730,8 +739,8 @@ Cell[BoxData[
 }, Open  ]],
 
 Cell["\<\
-For both lens spaces the smaller CW model has one cell in each degree and \
-differentials 0, 7, 0.\
+For either gluing the standard CW structure has differentials 0, 7 and 0 \
+between copies of \:2124. Both spaces therefore have H\:2081 = \:2124/7.\
 \>", "Text",ExpressionUUID->"54c97f16-1225-4729-bc7e-73b6f2a213e2"],
 
 Cell[CellGroupData[{
@@ -781,9 +790,9 @@ Cell[BoxData[
 Cell["Homology and torsion from the graph", "Section",ExpressionUUID->"5c98f37a-d502-4f54-bc75-72ba8a045a90"],
 
 Cell["\<\
-A boundary column sums (\[Minus]1)\:2071 over the d\:1d62 arrows. Order the \
-vertices for an abstract complex. For normalized chains keep nondegenerate \
-nodes. On the circle the two signs cancel.\
+Read a boundary column by following the face arrows. Each d\:1d62 contributes \
+(\[Minus]1)\:2071 in its target row. On the circle the signs cancel. For \
+normalized chains keep only nondegenerate nodes.\
 \>", "Text",ExpressionUUID->"10542695-617c-4d34-b549-e31ee198fb89"],
 
 Cell[CellGroupData[{
@@ -843,10 +852,11 @@ Cell[BoxData[
 }, Open  ]],
 
 Cell["\<\
-A face arrow with deck translation m has weight (\[Minus]1)\:2071t\:1d50. In \
-the bipyramid, x and y are the vertex orbits, a and b their loops, and \
-e\:2c7c the joining edges. The lists u\:2c7c and v\:2c7c index lower faces \
-and triangles on the axis. Their cyclic shifts encode the gluings.\
+To see the gluing parameter q, lift the simplices to the covering sphere. If \
+the ith face is g\:1d50 times the chosen lift of its target, its contribution \
+is (\[Minus]1)\:2071t\:1d50, where t is the character value on the deck \
+generator g. Here u\:2c7c and v\:2c7c are the lower and axial triangles. \
+Shifting their indices implements the gluing.\
 \>", "Text",ExpressionUUID->"a2e59db3-8328-40ed-8e10-38782aa46f2b"],
 
 Cell[CellGroupData[{
@@ -1022,9 +1032,9 @@ Cell[BoxData[
 }, Open  ]],
 
 Cell["\<\
-Each row gives absolute torsions at the three conjugate pairs of nontrivial \
-characters. The disjoint rows distinguish the spaces for every choice of \
-generator.\
+Each row gives one space\[CloseCurlyQuote]s absolute torsions at the three \
+conjugate pairs of nontrivial characters. Changing the generator permutes the \
+entries. Since the rows are disjoint, torsion distinguishes the spaces.\
 \>", "Text",ExpressionUUID->"54f7fd23-6044-4f94-859e-28225fe96bdf"],
 
 Cell[TextData[ButtonBox["Hatcher, Algebraic Topology, Appendix, pp. \
@@ -1054,147 +1064,148 @@ ExpressionUUID->"7f0b4063-6ecb-4f80-a8c8-67f7c983c98b"
 (*CellTagsOutline
 CellTagsIndex->{
  "setup"->{
-  Cell[908, 29, 1542, 37, 70, "Input",ExpressionUUID->"bd8b36a7-cada-4a1e-81ce-4068adef5967",
+  Cell[1275, 36, 1542, 37, 70, "Input",ExpressionUUID->"bd8b36a7-cada-4a1e-81ce-4068adef5967",
    CellTags->"setup"]},
  "triangle"->{
-  Cell[2937, 80, 980, 24, 70, "Input",ExpressionUUID->"549c4c93-743a-4103-b3ef-7bd8654762d4",
+  Cell[3329, 88, 980, 24, 70, "Input",ExpressionUUID->"549c4c93-743a-4103-b3ef-7bd8654762d4",
    CellTags->"triangle"]},
  "deltaLoop"->{
-  Cell[5983, 151, 628, 15, 70, "Input",ExpressionUUID->"4c292571-c005-4d5a-b7b5-795a89a9be17",
+  Cell[6414, 160, 628, 15, 70, "Input",ExpressionUUID->"4c292571-c005-4d5a-b7b5-795a89a9be17",
    CellTags->"deltaLoop"]},
  "degenerateEdge"->{
-  Cell[8129, 204, 525, 13, 70, "Input",ExpressionUUID->"e11f90a3-01bd-41a8-bfa4-c88e6d71f827",
+  Cell[8558, 213, 525, 13, 70, "Input",ExpressionUUID->"e11f90a3-01bd-41a8-bfa4-c88e6d71f827",
    CellTags->"degenerateEdge"]},
  "hasse"->{
-  Cell[9643, 245, 1228, 30, 70, "Input",ExpressionUUID->"c66859ee-0d42-40e5-908e-45a86157713c",
+  Cell[10055, 254, 1228, 30, 70, "Input",ExpressionUUID->"c66859ee-0d42-40e5-908e-45a86157713c",
    CellTags->"hasse"]},
  "deltaGraph"->{
-  Cell[14374, 349, 630, 15, 70, "Input",ExpressionUUID->"11ac57ce-3f91-49b0-8f91-533cb6a987ec",
+  Cell[14795, 359, 630, 15, 70, "Input",ExpressionUUID->"11ac57ce-3f91-49b0-8f91-533cb6a987ec",
    CellTags->"deltaGraph"]},
  "simplicialGraph"->{
-  Cell[17484, 424, 527, 13, 70, "Input",ExpressionUUID->"646ecfe2-6b42-439d-b628-6659ff5d6a60",
+  Cell[17893, 434, 527, 13, 70, "Input",ExpressionUUID->"646ecfe2-6b42-439d-b628-6659ff5d6a60",
    CellTags->"simplicialGraph"]},
  "twoTerm"->{
-  Cell[20988, 507, 646, 16, 70, "Input",ExpressionUUID->"890b4f70-9012-4a49-b05d-36338430534d",
+  Cell[21380, 516, 646, 16, 70, "Input",ExpressionUUID->"890b4f70-9012-4a49-b05d-36338430534d",
    CellTags->"twoTerm"]},
  "lensPicture"->{
-  Cell[22419, 550, 4904, 116, 70, "Input",ExpressionUUID->"3bbbcab5-2c98-4860-9421-7d60fee071e3",
+  Cell[22828, 559, 4904, 116, 70, "Input",ExpressionUUID->"3bbbcab5-2c98-4860-9421-7d60fee071e3",
    CellTags->"lensPicture"]},
  "lensHomology"->{
-  Cell[30768, 738, 729, 18, 70, "Input",ExpressionUUID->"d2c20242-4112-4581-a243-0b60988d04b8",
+  Cell[31226, 747, 729, 18, 70, "Input",ExpressionUUID->"d2c20242-4112-4581-a243-0b60988d04b8",
    CellTags->"lensHomology"]},
  "graphHomology"->{
-  Cell[32552, 790, 1444, 35, 70, "Input",ExpressionUUID->"55b0c8e2-185f-44d2-b163-f9eff1c7ea90",
+  Cell[33016, 799, 1444, 35, 70, "Input",ExpressionUUID->"55b0c8e2-185f-44d2-b163-f9eff1c7ea90",
    CellTags->"graphHomology"]},
  "lensGraph"->{
-  Cell[34874, 853, 5951, 151, 70, "Input",ExpressionUUID->"e83cc986-33f4-4cb0-b896-6cd80e397a2f",
+  Cell[35396, 863, 5951, 151, 70, "Input",ExpressionUUID->"e83cc986-33f4-4cb0-b896-6cd80e397a2f",
    CellTags->"lensGraph"]}
  }
 *)
 (*CellTagsIndex
 CellTagsIndex->{
- {"setup", 42520, 1055},
- {"triangle", 42653, 1058},
- {"deltaLoop", 42790, 1061},
- {"degenerateEdge", 42934, 1064},
- {"hasse", 43074, 1067},
- {"deltaGraph", 43211, 1070},
- {"simplicialGraph", 43358, 1073},
- {"twoTerm", 43502, 1076},
- {"lensPicture", 43642, 1079},
- {"lensHomology", 43789, 1082},
- {"graphHomology", 43936, 1085},
- {"lensGraph", 44081, 1088}
+ {"setup", 43107, 1065},
+ {"triangle", 43241, 1068},
+ {"deltaLoop", 43378, 1071},
+ {"degenerateEdge", 43522, 1074},
+ {"hasse", 43662, 1077},
+ {"deltaGraph", 43800, 1080},
+ {"simplicialGraph", 43947, 1083},
+ {"twoTerm", 44091, 1086},
+ {"lensPicture", 44231, 1089},
+ {"lensHomology", 44378, 1092},
+ {"graphHomology", 44525, 1095},
+ {"lensGraph", 44670, 1098}
  }
 *)
 (*NotebookFileOutline
 Notebook[{
 Cell[592, 21, 96, 0, 70, "Title",ExpressionUUID->"9a8c8228-b2e9-4ab8-aea2-09a441d20cbc"],
 Cell[691, 23, 94, 0, 70, "Subtitle",ExpressionUUID->"e475353e-6b1a-46c5-b13a-0cccbd73f5a9"],
+Cell[788, 25, 364, 5, 70, "Text",ExpressionUUID->"b0377db2-1919-4dfd-a74f-137a16c08e10"],
 Cell[CellGroupData[{
-Cell[810, 27, 95, 0, 70, "Subsubsection",ExpressionUUID->"9a8d5441-a313-4a28-a39d-8952c990f5a3"],
-Cell[908, 29, 1542, 37, 70, "Input",ExpressionUUID->"bd8b36a7-cada-4a1e-81ce-4068adef5967",
+Cell[1177, 34, 95, 0, 70, "Subsubsection",ExpressionUUID->"9a8d5441-a313-4a28-a39d-8952c990f5a3"],
+Cell[1275, 36, 1542, 37, 70, "Input",ExpressionUUID->"bd8b36a7-cada-4a1e-81ce-4068adef5967",
  CellTags->"setup"]
 }, Closed]],
-Cell[2465, 69, 133, 0, 70, "Section",ExpressionUUID->"73dd4e94-a459-4e9c-8697-fdb61d3c2037"],
-Cell[2601, 71, 95, 0, 70, "Subsection",ExpressionUUID->"990e907e-fd2e-479b-9c33-8ebd230c7f9c"],
-Cell[2699, 73, 213, 3, 70, "Text",ExpressionUUID->"949e85e4-ecce-4c7b-8709-336b039a8204"],
+Cell[2832, 76, 133, 0, 70, "Section",ExpressionUUID->"73dd4e94-a459-4e9c-8697-fdb61d3c2037"],
+Cell[2968, 78, 95, 0, 70, "Subsection",ExpressionUUID->"990e907e-fd2e-479b-9c33-8ebd230c7f9c"],
+Cell[3066, 80, 238, 4, 70, "Text",ExpressionUUID->"949e85e4-ecce-4c7b-8709-336b039a8204"],
 Cell[CellGroupData[{
-Cell[2937, 80, 980, 24, 70, "Input",ExpressionUUID->"549c4c93-743a-4103-b3ef-7bd8654762d4",
+Cell[3329, 88, 980, 24, 70, "Input",ExpressionUUID->"549c4c93-743a-4103-b3ef-7bd8654762d4",
  CellTags->"triangle"],
-Cell[3920, 106, 1713, 33, 70, "Output",ExpressionUUID->"d0bfc237-b2a2-422e-b29e-f78c25ce935c"]
+Cell[4312, 114, 1713, 33, 70, "Output",ExpressionUUID->"d0bfc237-b2a2-422e-b29e-f78c25ce935c"]
 }, Open  ]],
-Cell[5648, 142, 100, 0, 70, "Subsection",ExpressionUUID->"0fe6072e-dbd1-447a-a45d-87ae89f7d696"],
-Cell[5751, 144, 207, 3, 70, "Text",ExpressionUUID->"274ed65a-0d8c-4a0a-8d23-eb745235f498"],
+Cell[6040, 150, 100, 0, 70, "Subsection",ExpressionUUID->"0fe6072e-dbd1-447a-a45d-87ae89f7d696"],
+Cell[6143, 152, 246, 4, 70, "Text",ExpressionUUID->"274ed65a-0d8c-4a0a-8d23-eb745235f498"],
 Cell[CellGroupData[{
-Cell[5983, 151, 628, 15, 70, "Input",ExpressionUUID->"4c292571-c005-4d5a-b7b5-795a89a9be17",
+Cell[6414, 160, 628, 15, 70, "Input",ExpressionUUID->"4c292571-c005-4d5a-b7b5-795a89a9be17",
  CellTags->"deltaLoop"],
-Cell[6614, 168, 1116, 23, 70, "Output",ExpressionUUID->"df90b052-3d68-4dd3-8e8e-8ca6c0dd5803"]
+Cell[7045, 177, 1116, 23, 70, "Output",ExpressionUUID->"df90b052-3d68-4dd3-8e8e-8ca6c0dd5803"]
 }, Open  ]],
-Cell[7745, 194, 91, 0, 70, "Subsection",ExpressionUUID->"46133348-2b68-4a82-a3ec-8baeb923c7c1"],
-Cell[7839, 196, 265, 4, 70, "Text",ExpressionUUID->"836aed23-5648-4865-b58b-5b6a7f77492f"],
+Cell[8176, 203, 91, 0, 70, "Subsection",ExpressionUUID->"46133348-2b68-4a82-a3ec-8baeb923c7c1"],
+Cell[8270, 205, 263, 4, 70, "Text",ExpressionUUID->"836aed23-5648-4865-b58b-5b6a7f77492f"],
 Cell[CellGroupData[{
-Cell[8129, 204, 525, 13, 70, "Input",ExpressionUUID->"e11f90a3-01bd-41a8-bfa4-c88e6d71f827",
+Cell[8558, 213, 525, 13, 70, "Input",ExpressionUUID->"e11f90a3-01bd-41a8-bfa4-c88e6d71f827",
  CellTags->"degenerateEdge"],
-Cell[8657, 219, 480, 11, 70, "Output",ExpressionUUID->"0e2f2833-1a02-4cba-973e-85f2cacfd267"]
+Cell[9086, 228, 480, 11, 70, "Output",ExpressionUUID->"0e2f2833-1a02-4cba-973e-85f2cacfd267"]
 }, Open  ]],
-Cell[9152, 233, 85, 0, 70, "Section",ExpressionUUID->"f96be559-c525-4b21-bc6a-01ca64fa8140"],
-Cell[9240, 235, 95, 0, 70, "Subsection",ExpressionUUID->"c4c890df-635d-489d-a89d-6d336dfe7e88"],
-Cell[9338, 237, 280, 4, 70, "Text",ExpressionUUID->"ea5d8179-05f0-45a6-bf9f-6c2c9eb85ce4"],
+Cell[9581, 242, 85, 0, 70, "Section",ExpressionUUID->"f96be559-c525-4b21-bc6a-01ca64fa8140"],
+Cell[9669, 244, 95, 0, 70, "Subsection",ExpressionUUID->"c4c890df-635d-489d-a89d-6d336dfe7e88"],
+Cell[9767, 246, 263, 4, 70, "Text",ExpressionUUID->"ea5d8179-05f0-45a6-bf9f-6c2c9eb85ce4"],
 Cell[CellGroupData[{
-Cell[9643, 245, 1228, 30, 70, "Input",ExpressionUUID->"c66859ee-0d42-40e5-908e-45a86157713c",
+Cell[10055, 254, 1228, 30, 70, "Input",ExpressionUUID->"c66859ee-0d42-40e5-908e-45a86157713c",
  CellTags->"hasse"],
-Cell[10874, 277, 3126, 60, 70, "Output",ExpressionUUID->"8b1db0d9-5acd-443e-aa73-93bdff35acc0"]
+Cell[11286, 286, 3126, 60, 70, "Output",ExpressionUUID->"8b1db0d9-5acd-443e-aa73-93bdff35acc0"]
 }, Open  ]],
-Cell[14015, 340, 100, 0, 70, "Subsection",ExpressionUUID->"4a64cc29-20c9-4525-a8eb-29874b83cbff"],
-Cell[14118, 342, 231, 3, 70, "Text",ExpressionUUID->"b73b5d1d-ee79-42cc-ab7c-2dd99bda067b"],
+Cell[14427, 349, 100, 0, 70, "Subsection",ExpressionUUID->"4a64cc29-20c9-4525-a8eb-29874b83cbff"],
+Cell[14530, 351, 240, 4, 70, "Text",ExpressionUUID->"b73b5d1d-ee79-42cc-ab7c-2dd99bda067b"],
 Cell[CellGroupData[{
-Cell[14374, 349, 630, 15, 70, "Input",ExpressionUUID->"11ac57ce-3f91-49b0-8f91-533cb6a987ec",
+Cell[14795, 359, 630, 15, 70, "Input",ExpressionUUID->"11ac57ce-3f91-49b0-8f91-533cb6a987ec",
  CellTags->"deltaGraph"],
-Cell[15007, 366, 2070, 45, 70, "Output",ExpressionUUID->"28cce521-b876-4ceb-8cbc-b2fe157b2c37"]
+Cell[15428, 376, 2070, 45, 70, "Output",ExpressionUUID->"28cce521-b876-4ceb-8cbc-b2fe157b2c37"]
 }, Open  ]],
-Cell[17092, 414, 91, 0, 70, "Subsection",ExpressionUUID->"8e0afb77-dd80-4371-815f-538f57faf5e3"],
-Cell[17186, 416, 273, 4, 70, "Text",ExpressionUUID->"a1f680a8-caf0-4012-b99a-3952d98209af"],
+Cell[17513, 424, 91, 0, 70, "Subsection",ExpressionUUID->"8e0afb77-dd80-4371-815f-538f57faf5e3"],
+Cell[17607, 426, 261, 4, 70, "Text",ExpressionUUID->"a1f680a8-caf0-4012-b99a-3952d98209af"],
 Cell[CellGroupData[{
-Cell[17484, 424, 527, 13, 70, "Input",ExpressionUUID->"646ecfe2-6b42-439d-b628-6659ff5d6a60",
+Cell[17893, 434, 527, 13, 70, "Input",ExpressionUUID->"646ecfe2-6b42-439d-b628-6659ff5d6a60",
  CellTags->"simplicialGraph"],
-Cell[18014, 439, 2452, 53, 70, "Output",ExpressionUUID->"8135c564-39a8-4419-80a0-a32011e17e78"]
+Cell[18423, 449, 2452, 53, 70, "Output",ExpressionUUID->"8135c564-39a8-4419-80a0-a32011e17e78"]
 }, Open  ]],
-Cell[20481, 495, 94, 0, 70, "Section",ExpressionUUID->"6ce9cbaf-e296-41d4-8f3c-4502acc09b2f"],
-Cell[20578, 497, 385, 6, 70, "Text",ExpressionUUID->"af6c3b59-a64c-4b18-8aba-04f398de04ad"],
+Cell[20890, 505, 94, 0, 70, "Section",ExpressionUUID->"6ce9cbaf-e296-41d4-8f3c-4502acc09b2f"],
+Cell[20987, 507, 368, 5, 70, "Text",ExpressionUUID->"af6c3b59-a64c-4b18-8aba-04f398de04ad"],
 Cell[CellGroupData[{
-Cell[20988, 507, 646, 16, 70, "Input",ExpressionUUID->"890b4f70-9012-4a49-b05d-36338430534d",
+Cell[21380, 516, 646, 16, 70, "Input",ExpressionUUID->"890b4f70-9012-4a49-b05d-36338430534d",
  CellTags->"twoTerm"],
-Cell[21637, 525, 484, 14, 70, "Output",ExpressionUUID->"0fea5b2a-0f2b-44e9-bd39-58cfe87de026"]
+Cell[22029, 534, 484, 14, 70, "Output",ExpressionUUID->"0fea5b2a-0f2b-44e9-bd39-58cfe87de026"]
 }, Open  ]],
-Cell[22136, 542, 258, 4, 70, "Text",ExpressionUUID->"7156f322-deea-4005-a761-53159cec8573"],
+Cell[22528, 551, 275, 4, 70, "Text",ExpressionUUID->"7156f322-deea-4005-a761-53159cec8573"],
 Cell[CellGroupData[{
-Cell[22419, 550, 4904, 116, 70, "Input",ExpressionUUID->"3bbbcab5-2c98-4860-9421-7d60fee071e3",
+Cell[22828, 559, 4904, 116, 70, "Input",ExpressionUUID->"3bbbcab5-2c98-4860-9421-7d60fee071e3",
  CellTags->"lensPicture"],
-Cell[27326, 668, 3225, 60, 70, "Output",ExpressionUUID->"67b4958a-e00e-4b41-8a45-58a37509a798"]
+Cell[27735, 677, 3225, 60, 70, "Output",ExpressionUUID->"67b4958a-e00e-4b41-8a45-58a37509a798"]
 }, Open  ]],
-Cell[30566, 731, 177, 3, 70, "Text",ExpressionUUID->"54c97f16-1225-4729-bc7e-73b6f2a213e2"],
+Cell[30975, 740, 226, 3, 70, "Text",ExpressionUUID->"54c97f16-1225-4729-bc7e-73b6f2a213e2"],
 Cell[CellGroupData[{
-Cell[30768, 738, 729, 18, 70, "Input",ExpressionUUID->"d2c20242-4112-4581-a243-0b60988d04b8",
+Cell[31226, 747, 729, 18, 70, "Input",ExpressionUUID->"d2c20242-4112-4581-a243-0b60988d04b8",
  CellTags->"lensHomology"],
-Cell[31500, 758, 624, 19, 70, "Output",ExpressionUUID->"cb1db711-673c-4edf-8641-c97de9ecad26"]
+Cell[31958, 767, 624, 19, 70, "Output",ExpressionUUID->"cb1db711-673c-4edf-8641-c97de9ecad26"]
 }, Open  ]],
-Cell[32139, 780, 109, 0, 70, "Section",ExpressionUUID->"5c98f37a-d502-4f54-bc75-72ba8a045a90"],
-Cell[32251, 782, 276, 4, 70, "Text",ExpressionUUID->"10542695-617c-4d34-b549-e31ee198fb89"],
+Cell[32597, 789, 109, 0, 70, "Section",ExpressionUUID->"5c98f37a-d502-4f54-bc75-72ba8a045a90"],
+Cell[32709, 791, 282, 4, 70, "Text",ExpressionUUID->"10542695-617c-4d34-b549-e31ee198fb89"],
 Cell[CellGroupData[{
-Cell[32552, 790, 1444, 35, 70, "Input",ExpressionUUID->"55b0c8e2-185f-44d2-b163-f9eff1c7ea90",
+Cell[33016, 799, 1444, 35, 70, "Input",ExpressionUUID->"55b0c8e2-185f-44d2-b163-f9eff1c7ea90",
  CellTags->"graphHomology"],
-Cell[33999, 827, 461, 14, 70, "Output",ExpressionUUID->"73c87d84-d744-42a7-b03c-209d3641aa0e"]
+Cell[34463, 836, 461, 14, 70, "Output",ExpressionUUID->"73c87d84-d744-42a7-b03c-209d3641aa0e"]
 }, Open  ]],
-Cell[34475, 844, 374, 5, 70, "Text",ExpressionUUID->"a2e59db3-8328-40ed-8e10-38782aa46f2b"],
+Cell[34939, 853, 432, 6, 70, "Text",ExpressionUUID->"a2e59db3-8328-40ed-8e10-38782aa46f2b"],
 Cell[CellGroupData[{
-Cell[34874, 853, 5951, 151, 70, "Input",ExpressionUUID->"e83cc986-33f4-4cb0-b896-6cd80e397a2f",
+Cell[35396, 863, 5951, 151, 70, "Input",ExpressionUUID->"e83cc986-33f4-4cb0-b896-6cd80e397a2f",
  CellTags->"lensGraph"],
-Cell[40828, 1006, 501, 14, 70, "Output",ExpressionUUID->"d2475baa-f6a9-4c22-afd9-327977831ade"]
+Cell[41350, 1016, 501, 14, 70, "Output",ExpressionUUID->"d2475baa-f6a9-4c22-afd9-327977831ade"]
 }, Open  ]],
-Cell[41344, 1023, 242, 4, 70, "Text",ExpressionUUID->"54f7fd23-6044-4f94-859e-28225fe96bdf"],
-Cell[41589, 1029, 270, 5, 70, "Text",ExpressionUUID->"0eb877b3-e37b-4587-bd3d-23d4d575a203"],
-Cell[41862, 1036, 272, 4, 70, "Text",ExpressionUUID->"a1e327b5-3f0d-4033-b949-d9e3ce44c790"]
+Cell[41866, 1033, 307, 4, 70, "Text",ExpressionUUID->"54f7fd23-6044-4f94-859e-28225fe96bdf"],
+Cell[42176, 1039, 270, 5, 70, "Text",ExpressionUUID->"0eb877b3-e37b-4587-bd3d-23d4d575a203"],
+Cell[42449, 1046, 272, 4, 70, "Text",ExpressionUUID->"a1e327b5-3f0d-4033-b949-d9e3ce44c790"]
 }
 ]
 *)
