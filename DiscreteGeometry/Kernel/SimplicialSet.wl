@@ -7,6 +7,7 @@ PackageExport["SimplicialSetQ"]
 PackageExport["DeltaComplexQ"]
 PackageExport["SimplicialComplexQ"]
 PackageScope[simplicialGenerators]
+PackageScope[simplicialBlockShapesQ]
 
 (* ::Section:: *)
 (* Simplicial set *)

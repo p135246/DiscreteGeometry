@@ -242,6 +242,31 @@ VerificationTest[
   TestID -> "ChainComplex-EmptyAndInteriorZeroRanksRemainUnevaluated"
 ]
 
+VerificationTest[
+  Module[{one = {{1}}, row = {{1, 1}}, first = {{1}, {0}}, sphere},
+    sphere = SimplicialData[{{one, one}, {row, row, row}}, {{one}, {first, first}}];
+    {HomologyGroups[sphere], ReducedHomology[sphere], BettiNumbers[sphere],
+      Table[Homology[sphere, k], {k, 0, 3}], Table[HomologyRank[sphere, k], {k, 0, 3}]}
+  ],
+  {<|0 -> {1, {}}, 1 -> {0, {}}, 2 -> {1, {}}|>,
+   <|0 -> {0, {}}, 1 -> {0, {}}, 2 -> {1, {}}|>, {1, 0, 1},
+   {{1, {}}, {0, {}}, {1, {}}, {0, {}}}, {1, 0, 1, 0}},
+  TestID -> "Homology-SimplicialSphereWithZeroNormalizedEdgeGroup"
+]
+
+(* A nondegenerate tetrahedron has the nondegenerate triangle in its two even
+   faces and the degenerate triangle in its two odd faces, giving d_3 = 2. *)
+VerificationTest[
+  Module[{one = {{1}}, row = {{1, 1}}, a = {{1}, {0}}, b = {{0}, {1}}, zero = {{0, 0}}, space},
+    space = SimplicialData[
+      {{one, one}, {row, row, row}, {b, a, b, a}},
+      {{one}, {a, a}, {zero, zero, zero}}];
+    {SimplicialSetQ[space], HomologyGroups[space], BettiNumbers[space]}
+  ],
+  {True, <|0 -> {1, {}}, 1 -> {0, {}}, 2 -> {0, {2}}, 3 -> {0, {}}|>, {1, 0, 0, 0}},
+  TestID -> "Homology-SmithFactorsAboveEmptyNormalizedDegree"
+]
+
 (* ===== Dirac and Hodge on the head ===== *)
 
 diagonalBlocks[ matrix_, dimensions_ ] := Take[ matrix, #, # ] & /@ ( Transpose[ { Most[ # ] + 1, Rest[ # ] } ] & @ Prepend[ Accumulate @ dimensions, 0 ] )
