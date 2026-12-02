@@ -34,19 +34,24 @@ ChainComplex[ complex : { __ ? VectorQ } ] :=
 ChainComplex[ graph_Graph ] :=
   ChainComplex @ GraphComplex @ IndexGraph @ graph
 
-(* the normalized chain complex: the nondegenerate simplices, d_k = Sum_i (-1)^i d^k_i restricted to them;
-   a 0 x n matrix does not exist, so an empty level below a nonempty one leaves the call unevaluated *)
-ChainComplex[ SimplicialData[ dimensions_List, faceBlocks : { __List }, degeneracyBlocks_List ] ] :=
-  With[
-    { nondegenerate = Prepend[
-        MapThread[ { degeneracies, size } |-> Complement[ Range @ size, Flatten @ SparseArray[ Total[ Total @ degeneracies, { 2 } ] ][ "NonzeroPositions" ] ],
-          { degeneracyBlocks, Rest @ dimensions } ],
-        Range @ First @ dimensions ] },
-    { levels = Take[ nondegenerate, Max @ Position[ nondegenerate, Except[ { } ], { 1 }, Heads -> False ] ] },
-    ChainComplex @ MapThread[
-      { faces, rows, columns } |-> Total[ (-1)^Range[ 0, Length @ faces - 1 ] faces ][[ rows, columns ]],
-      { Take[ faceBlocks, Length @ levels - 1 ], Most @ levels, Rest @ levels } ] /;
-      FreeQ[ levels, { } ] && Length @ levels > 1
+(* The normalized boundary is the alternating sum of indexed face maps,
+   restricted in both degrees to the generators of the free completion. *)
+normalizedLevels[sd_] :=
+  Module[{levels = simplicialGenerators[sd, True]},
+    If[levels === $Failed, Return[$Failed]];
+    Drop[levels, -LengthWhile[Reverse[levels], # === {} &]]
+  ]
+
+normalizedBoundaries[faceBlocks_, levels_] := MapThread[
+  Function[{faces, rows, columns},
+    If[rows === {} || columns === {}, {}, Total[(-1)^Range[0, Length[faces] - 1] faces][[rows, columns]]]],
+  {Take[faceBlocks, Length[levels] - 1], Most[levels], Rest[levels]}]
+
+ChainComplex[sd : SimplicialData[_, faceBlocks_, _]] :=
+  Module[{levels = normalizedLevels[sd]},
+    If[levels === $Failed, Return[$Failed]];
+    ChainComplex[If[Length[levels] === 1, {SparseArray[{}, {Length[First[levels]], 0}]},
+      normalizedBoundaries[faceBlocks, levels]]] /; levels =!= {} && FreeQ[levels, {}]
   ]
 
 ChainComplex[ boundaries_List ][ "BoundaryMatrices" ] := boundaries
@@ -94,27 +99,40 @@ BoundaryMap[ CochainComplex[ coboundaries : { __ ? MatrixQ } ], n_Integer ] /; 0
 (* ===================== Homology ===================== *)
 
 (* b_k = dim C_k - rank d_k - rank d_(k+1); the torsion of H_k is the invariant factors > 1 of d_(k+1) *)
-HomologyGroups[ cc : ChainComplex[ boundaries : { __ ? MatrixQ } ] ] :=
-  AssociationThread[
-    Range[ 0, Length @ boundaries ] ->
-      Transpose[ { BettiNumbers @ cc, Append[ invariantFactors /@ boundaries, { } ] } ] ]
-
-BettiNumbers[ cc : ChainComplex[ boundaries : { __ ? MatrixQ } ] ] :=
+chainBettiNumbers[dimensions_, boundaries_] :=
   With[
     { ranks = Join[ { 0 }, matrixRank /@ boundaries, { 0 } ] },
-    cc[ "Dimensions" ] - Most @ ranks - Rest @ ranks
+    dimensions - Most @ ranks - Rest @ ranks
   ]
 
-HomologyRank[ cc : ChainComplex[ { __ ? MatrixQ } ], n_Integer ? NonNegative ] :=
-  PadRight[ BettiNumbers @ cc, n + 1 ][[ n + 1 ]]
+chainHomologyGroups[dimensions_, boundaries_] :=
+  AssociationThread[Range[0, Length[boundaries]] ->
+    Transpose[{chainBettiNumbers[dimensions, boundaries], Append[invariantFactors /@ boundaries, {}]}]]
+
+HomologyGroups[cc : ChainComplex[boundaries : {__ ? MatrixQ}]] := chainHomologyGroups[cc["Dimensions"], boundaries]
+BettiNumbers[cc : ChainComplex[boundaries : {__ ? MatrixQ}]] := chainBettiNumbers[cc["Dimensions"], boundaries]
+
+(* A 0-by-n matrix loses its column count in the matrix-list representation. For
+   an interior empty normalized degree, keep the known ranks of the chain groups
+   and give each adjacent differential rank zero and no nontrivial Smith factors. *)
+HomologyGroups[ChainComplex[sd : SimplicialData[_, faceBlocks_, _]]] :=
+  With[{levels = normalizedLevels[sd]},
+    chainHomologyGroups[Length /@ levels, normalizedBoundaries[faceBlocks, levels]] /; MemberQ[levels, {}]]
+BettiNumbers[ChainComplex[sd : SimplicialData[_, faceBlocks_, _]]] :=
+  With[{levels = normalizedLevels[sd]},
+    chainBettiNumbers[Length /@ levels, normalizedBoundaries[faceBlocks, levels]] /; MemberQ[levels, {}]]
+
+HomologyRank[cc : ChainComplex[{__ ? MatrixQ} | _SimplicialData], n_Integer ? NonNegative] :=
+  With[{ranks = BettiNumbers[cc]}, PadRight[ranks, n + 1][[n + 1]] /; ListQ[ranks]]
 
 (* H_n as the pair { rank, torsion coefficients }: Z^rank (+) Z/t_1 (+) ... *)
-Homology[ cc : ChainComplex[ { __ ? MatrixQ } ], n_Integer ? NonNegative ] :=
-  Lookup[ HomologyGroups @ cc, n, { 0, { } } ]
+Homology[cc : ChainComplex[{__ ? MatrixQ} | _SimplicialData], n_Integer ? NonNegative] :=
+  With[{groups = HomologyGroups[cc]}, Lookup[groups, n, {0, {}}] /; AssociationQ[groups]]
 
 (* the augmentation C_0 -> Z removes one free summand from H_0 *)
-ReducedHomology[ cc : ChainComplex[ { __ ? MatrixQ } ] ] :=
-  MapAt[ { First[ # ] - 1, Last[ # ] } &, HomologyGroups @ cc, Key[ 0 ] ]
+ReducedHomology[cc : ChainComplex[{__ ? MatrixQ} | _SimplicialData]] :=
+  With[{groups = HomologyGroups[cc]},
+    MapAt[{First[#] - 1, Last[#]} &, groups, Key[0]] /; AssociationQ[groups]]
 
 Scan[
   reader |-> ( reader[ complex : { __ ? VectorQ } | _Graph | _SimplicialData, arguments___ ] := reader[ ChainComplex @ complex, arguments ] ),

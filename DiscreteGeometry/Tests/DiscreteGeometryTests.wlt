@@ -670,7 +670,141 @@ VerificationTest[
     TestID -> "SimplicialSet-DimensionsList"
 ]
 
+VerificationTest[
+    With[{interval = SimplicialSet[{{0, 1}}]},
+        {SimplicialSetQ[interval], SimplicialSetQ[interval, "AllowImplicitDegeneracies" -> False]}
+    ],
+    {True, False},
+    TestID -> "SimplicialSetQ-ImplicitVertexDegeneracies"
+]
+
+VerificationTest[
+    With[{interval = SimplicialSet[Select[Tuples[{0, 1}, 4], OrderedQ]]},
+        {interval["Dimensions"], SimplicialSetQ[interval, "AllowImplicitDegeneracies" -> False]}
+    ],
+    {{2, 3, 4, 5}, True},
+    TestID -> "SimplicialSetQ-IntervalWithAllDegeneraciesThroughDegreeThree"
+]
+
+VerificationTest[
+    SimplicialSetQ[#, "AllowImplicitDegeneracies" -> False] & /@
+        {SimplicialSet[{}], SimplicialSet[{{0}}], SimplicialSet[{{0, 0, 0}}]},
+    {True, True, True},
+    TestID -> "SimplicialSetQ-EmptyAndPointTruncations"
+]
+
+VerificationTest[
+    With[{data = SimplicialSet[{{0, 0, 1}}]},
+        {SimplicialSetQ[data], SimplicialSetQ[data, "AllowImplicitDegeneracies" -> False]}
+    ],
+    {True, False},
+    TestID -> "SimplicialSetQ-ConsistentPartialDegeneracies"
+]
+
+(* All faces of s_0(a) and s_0(b) equal a and b respectively. The mixed
+   identity d_2 s_0 = s_0 d_1 would identify the two loops at their vertex. *)
+VerificationTest[
+    Module[{endpoints = SparseArray[{{1, 1}}], loops = IdentityMatrix[2, SparseArray], data},
+        data = SimplicialData[{{endpoints, endpoints}, {loops, loops, loops}},
+            {{SparseArray[{}, {2, 1}]}, {loops, SparseArray[{}, {2, 2}]}}];
+        {SimplicialSetQ[data], SimplicialSetQ[data, "AllowImplicitDegeneracies" -> False]}
+    ],
+    {False, False},
+    TestID -> "SimplicialSetQ-PartialDegeneraciesForceDistinctLoopsEqual"
+]
+
+(* The last face of the recorded s_0(b) supplies the missing s_0(v)=a.
+   The other loop b is free to remain nondegenerate. *)
+VerificationTest[
+    Module[{endpoints = {{1, 1}}, b = {{0}, {1}}, a = {{1}, {0}}, data},
+        data = SimplicialData[{{endpoints, endpoints}, {b, b, a}},
+            {{{{0}, {0}}}, {{{0, 1}}, {{0, 0}}}}];
+        {SimplicialSetQ[data], SimplicialSetQ[data, "AllowImplicitDegeneracies" -> False]}
+    ],
+    {True, False},
+    TestID -> "SimplicialSetQ-HigherDegeneracySuppliesMissingLowerImage"
+]
+
+(* The two triangles force the missing s_0(v) to be the sole loop. They
+   would then both be the unique twice-degenerate simplex on the vertex. *)
+VerificationTest[
+    Module[{one = {{1}}, faces = {{1, 1}}, data},
+        data = SimplicialData[{{one, one}, {faces, faces, faces}},
+            {{{{0}}}, {{{1}, {0}}, {{0}, {1}}}}];
+        SimplicialSetQ[data]
+    ],
+    False,
+    TestID -> "SimplicialSetQ-ImplicitLowerImageForcesCoincidentTriangles"
+]
+
+(* Both triangles contract to the sole edge in all three face slots. Making
+   them s_0 s_0(v) and s_1 s_0(v) violates the degeneracy-degeneracy identity. *)
+VerificationTest[
+    Module[{one = {{1}}, faces = {{1, 1}}, data},
+        data = SimplicialData[{{one, one}, {faces, faces, faces}},
+            {{one}, {{{1}, {0}}, {{0}, {1}}}}];
+        {SimplicialSetQ[data], SimplicialSetQ[data, "AllowImplicitDegeneracies" -> False]}
+    ],
+    {False, False},
+    TestID -> "SimplicialSetQ-InconsistentTotalDegeneracies"
+]
+
+(* The sole vertex has loops a and b, with s_0(v)=a. The declared s_0(b)
+   contracts to b in the first two slots, but its last face should be a. *)
+VerificationTest[
+    Module[{endpoints = {{1, 1}}, d0 = {{1, 0, 1}, {0, 1, 0}},
+            d1 = {{1, 0, 0}, {0, 1, 1}}, s0 = {{1, 0}, {0, 1}, {0, 0}},
+            s1 = {{1, 0}, {0, 0}, {0, 1}}, data},
+        data = SimplicialData[{{endpoints, endpoints}, {d0, d1, d1}},
+            {{{{1}, {0}}}, {s0, s1}}];
+        {SimplicialSetQ[data], SimplicialSetQ[data, "AllowImplicitDegeneracies" -> False]}
+    ],
+    {False, False},
+    TestID -> "SimplicialSetQ-MixedIdentityAwayFromTheTwoRetractions"
+]
+
+VerificationTest[
+    Module[{one = SparseArray[{{1}}], data},
+        data = SimplicialData[{2, 1}, {{one, one}}, {{one}}];
+        {Quiet[SimplicialData[{{one}}, {{one}}], SimplicialData::invalid],
+         SimplicialSetQ[data], DeltaComplexQ[data], SimplicialComplexQ[data]}
+    ],
+    {$Failed, False, False, False},
+    TestID -> "SimplicialData-InvalidArityAndDeclaredRanks"
+]
+
+VerificationTest[
+    With[{data = SimplicialData[{{{{1}, {1}}, {{0}, {0}}}}, {{{{0, 0}}}}]},
+        {SimplicialSetQ[data], DeltaComplexQ[data], SimplicialComplexQ[data]}
+    ],
+    {False, False, False},
+    TestID -> "SimplicialData-MissingAndMultivaluedFaces"
+]
+
+VerificationTest[
+    Module[{one = {{1}}, data},
+        data = SimplicialData[{1, 1}, {{#, one}}, {{one}}] & /@
+            {f[f[1]], {{0, 1}, {0}}, {{x}}, {{"bad"}}};
+        SimplicialSetQ /@ data
+    ],
+    {False, False, False, False},
+    TestID -> "SimplicialSetQ-RejectsMalformedOrNonnumericMatrices"
+]
+
 (* ===== 17. Hypergraph Utilities ===== *)
+
+VerificationTest[
+    HypergraphComplex[{{3, 1, 2}, {2, 1}, {3, 1, 1}, {}}],
+    {{1}, {2}, {3}, {1, 2}, {1, 3}, {2, 3}, {1, 2, 3}},
+    TestID -> "HypergraphComplex-ClosureOfUnorderedHyperedges"
+]
+
+VerificationTest[
+    HomologyRank[HypergraphComplex[#], 1] & /@
+        {{{1, 2}, {2, 3}, {3, 1}}, {{1, 2, 3}}},
+    {1, 0},
+    TestID -> "HypergraphComplex-BoundaryAndFilledTriangle"
+]
 
 VerificationTest[
     HypergraphVertexSet[{{1, 2, 3}, {2, 3, 4}}],
